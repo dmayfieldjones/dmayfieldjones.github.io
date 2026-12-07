@@ -1,0 +1,59 @@
+/*
+ * Space frame for the inner pages: every page that uses the boxed layout
+ * (Maker, the HAB.education pages, posts). The homepage and About are
+ * full-bleed (`body.bare`) and style themselves.
+ *
+ * The pages' own stylesheets (maker.css, hab-styles.css) still style the
+ * content inside the panel; this only replaces the frame around it so the
+ * inner pages match the homepage: dark sky outside, a cream panel inside,
+ * pixel-font headings.
+ */
+
+body:not(.bare) {
+  background: linear-gradient(#02030a, #070b24 35%, #0b1640) fixed;
+  background-color: #02030a;
+  color-scheme: light;
+}
+
+body:not(.bare) .wrapper {
+  width: min(92%, 960px);
+  max-width: none;
+  margin: 2.5rem auto 4rem;
+  padding: 1.5rem clamp(1rem, 3vw, 2.5rem) 2.5rem;
+  background: #f4f1ea;
+  color: #1d232b;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* the pages' own full-width containers: let the cream panel show through */
+body:not(.bare) .wrapper .content,
+body:not(.bare) .wrapper .content-wrapper {
+  background: transparent;
+  box-shadow: none;
+}
+
+body:not(.bare) .wrapper h1,
+body:not(.bare) .wrapper h2 {
+  font-family: 'Press Start 2P', ui-monospace, Menlo, monospace;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+}
+
+body:not(.bare) .wrapper h1 {
+  font-size: clamp(1rem, 2.6vw, 1.5rem);
+}
+
+body:not(.bare) .wrapper h2 {
+  font-size: clamp(0.8rem, 2vw, 1.05rem);
+}
+
+@media (max-width: 768px) {
+  body:not(.bare) .wrapper {
+    width: 94%;
+    margin-top: 1.25rem;
+    padding: 1rem 0.75rem 2rem;
+  }
+}
