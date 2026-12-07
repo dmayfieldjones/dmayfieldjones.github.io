@@ -127,7 +127,7 @@ const PEAK_FT = 109113
           We're both Amateur Extra class ham radio operators: <strong>W9ZA</strong>{' and '}<strong>KM9J</strong>. On the HF bands, our signals bend off the ionosphere, a layer of
           charged gas 50 to 600 miles up, and come back down far away, sometimes on another continent.
         </p>
-        <button class="skip-btn" id="morse" type="button" aria-label="Play CQ CQ DE W9ZA KM9J K in Morse code">
+        <button class="skip-btn" id="morse" type="button" aria-describedby="morse-hint">
           <svg class="skip" viewBox="0 0 800 160" shape-rendering="crispEdges" aria-hidden="true">
             <defs>
               <linearGradient id="iono" x1="0" y1="0" x2="0" y2="1">
@@ -150,8 +150,8 @@ const PEAK_FT = 109113
             <rect x="584" y="140" width="12" height="6" fill="#ffd34d"></rect>
           </svg>
           <span class="morse-hint" id="morse-hint">▶ CLICK TO CALL CQ IN MORSE</span>
-          <span class="morse-text" id="morse-text" aria-hidden="true"></span>
         </button>
+        <ol class="qso-log" id="qso-log" aria-live="polite"></ol>
       </div>
 
       <div class="inner reveal" data-alt={PEAK_FT}>
@@ -709,16 +709,41 @@ const PEAK_FT = 109113
   .skip-btn:hover .morse-hint { opacity: 1; text-decoration: underline; }
   .skip-btn.keying .hop { stroke: #fff; filter: drop-shadow(0 0 6px #ffd34d); }
   .skip-btn.keying .skip-label.call { fill: #fff; }
-  .morse-text {
-    display: block;
-    min-height: 1.2em;
-    margin-top: 0.5rem;
-    font-family: 'Press Start 2P', monospace;
-    font-size: 0.75rem;
-    letter-spacing: 0.15em;
-    color: #9dffb0;
+  /* log lines are created by script, so their rules are :global (scoped to .qso-log) */
+  .qso-log {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
   }
-  .morse-text:not(:empty)::after { content: '_'; animation: blink 0.8s steps(1) infinite; }
+  .qso-log :global(li) {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 0.25rem 0.9rem;
+    align-items: baseline;
+  }
+  .qso-log :global(li.karen) { --op: #ff9ad5; }
+  .qso-log :global(li.dustin) { --op: #7fe3ff; }
+  .qso-log :global(.qso-who) {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.6rem;
+    color: var(--op);
+  }
+  .qso-log :global(.qso-cw) {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.7rem;
+    line-height: 1.8;
+    letter-spacing: 0.08em;
+    color: #9dffb0;
+    overflow-wrap: anywhere;
+  }
+  .qso-log :global(li.live .qso-cw::after) { content: '_'; animation: blink 0.8s steps(1) infinite; }
+  .qso-log :global(.qso-en) { grid-column: 2; font-size: 0.95rem; opacity: 0.85; }
+  @media (max-width: 700px) {
+    .qso-log :global(li) { grid-template-columns: 1fr; }
+    .qso-log :global(.qso-en) { grid-column: 1; }
+  }
   .skip-label { font-family: 'Press Start 2P', monospace; font-size: 11px; fill: #c9b6ff; }
   .skip-label.call { fill: #ffd34d; }
   .hop {
@@ -1044,14 +1069,20 @@ const PEAK_FT = 109113
   // Sounds like a receiver: a 650 Hz sine keyed with 5 ms edges (what a real transmitter's
   // keying envelope does), faint band noise underneath, 18 wpm (1 unit = 1.2 / wpm s).
   const MORSE: Record<string, string> = {
-    A: '.-', C: '-.-.', D: '-..', E: '.', J: '.---', K: '-.-', M: '--', Q: '--.-', W: '.--', Z: '--..',
-    '3': '...--', '7': '--...', '9': '----.',
+    A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---',
+    K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-',
+    U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..',
+    '0': '-----', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....', '6': '-....',
+    '7': '--...', '8': '---..', '9': '----.', '=': '-...-', '?': '..--..', '/': '-..-.',
   }
   const CW_UNIT = 1.2 / 18
   let cwStop: (() => void) | undefined
 
   /** Send `text` in CW. Calls onChar as each character starts. Returns its length in seconds. */
-  function sendCW(text: string, opts: { sound: boolean; onChar?: (soFar: string) => void; onKey?: (down: boolean) => void }) {
+  function sendCW(
+    text: string,
+    opts: { sound: boolean; pitch?: number; onChar?: (soFar: string) => void; onKey?: (down: boolean) => void },
+  ) {
     cwStop?.()
     const ctx = opts.sound ? audio() : undefined
     const timers: number[] = []
@@ -1075,7 +1106,7 @@ const PEAK_FT = 109113
           const osc = ctx.createOscillator()
           const g = ctx.createGain()
           osc.type = 'sine'
-          osc.frequency.value = 650
+          osc.frequency.value = opts.pitch ?? 650
           const t = t0 + at
           g.gain.setValueAtTime(0, t)
           g.gain.linearRampToValueAtTime(0.18, t + 0.005)
@@ -1136,31 +1167,89 @@ const PEAK_FT = 109113
     return { seconds: at, stop }
   }
 
+  // ── A QSO (contact) between the two of us, one transmission per click ──
+  // Call signs: Dustin W9ZA, Karen KM9J. Each op gets their own pitch, like two stations.
+  const OPS = {
+    dustin: { call: 'W9ZA', pitch: 650 },
+    karen: { call: 'KM9J', pitch: 760 },
+  }
+  const D = OPS.dustin.call
+  const K = OPS.karen.call
+  const QSO: { op: keyof typeof OPS; cw: string; en: string }[] = [
+    { op: 'dustin', cw: `CQ CQ DE ${D} K`, en: `Calling anyone, this is ${D}. Go ahead.` },
+    { op: 'karen', cw: `${D} DE ${K} GM OM UR 599 NAME KAREN K`, en: "Good morning, old man. You're loud and clear. Name's Karen." },
+    { op: 'dustin', cw: 'R TNX KAREN UR 599 = QTH SAME HOUSE HI HI K', en: "Thanks Karen, you're loud and clear too. My location: the same house as you. (laughing)" },
+    { op: 'karen', cw: 'R I KNW = PSE QSY TO KITCHEN K', en: 'I know. Please change frequency… to the kitchen.' },
+    { op: 'dustin', cw: 'QRM HR = UR SIG FADING = QSB QSB K', en: 'Lots of interference here. Your signal is fading… fading…' },
+    { op: 'karen', cw: 'UR ANT IS ON OUR ROOF = DANES WANT DINNER K', en: 'Your antenna is on our roof. The Danes want dinner.' },
+    { op: 'dustin', cw: 'R R QRT = GOING TO KITCHEN 73 K', en: 'Roger. Shutting the station down. Heading to the kitchen. Best regards.' },
+    { op: 'karen', cw: 'FB OM TU 73 SK HI HI', en: 'Fine business. Thank you, best regards, end of contact. (laughing)' },
+  ]
+
   const morseBtn = document.getElementById('morse')!
-  const morseText = document.getElementById('morse-text')!
   const morseHint = document.getElementById('morse-hint')!
+  const qsoLog = document.getElementById('qso-log')!
+  let qsoStep = 0
   let morseRun: { stop: () => void } | undefined
+
+  function nextHint() {
+    if (qsoStep === 0) morseHint.textContent = '▶ CLICK TO CALL CQ IN MORSE'
+    else if (qsoStep >= QSO.length) morseHint.textContent = '↺ CLICK TO START OVER'
+    else morseHint.textContent = `▶ CLICK FOR ${OPS[QSO[qsoStep].op].call}'S TURN`
+  }
   function endMorse() {
     morseRun = undefined
-    morseHint.textContent = '▶ CLICK TO CALL CQ IN MORSE'
+    qsoLog.querySelector('li.live')?.classList.remove('live')
+    nextHint()
   }
+  function addLine(line: (typeof QSO)[number]) {
+    const li = document.createElement('li')
+    li.className = `${line.op} live`
+    const who = document.createElement('span')
+    who.className = 'qso-who'
+    who.textContent = OPS[line.op].call
+    const cw = document.createElement('span')
+    cw.className = 'qso-cw'
+    const en = document.createElement('span')
+    en.className = 'qso-en'
+    li.append(who, cw, en)
+    qsoLog.append(li)
+    return { cw, en }
+  }
+
   morseBtn.addEventListener('click', () => {
     if (morseRun) {
+      // stop mid-transmission: show the rest of the line and move on
       morseRun.stop()
+      const last = QSO[qsoStep - 1]
+      const li = qsoLog.lastElementChild
+      if (li && last) {
+        li.querySelector('.qso-cw')!.textContent = last.cw
+        li.querySelector('.qso-en')!.textContent = last.en
+      }
       endMorse()
       return
     }
-    morseText.textContent = ''
-    morseHint.textContent = '■ CLICK TO STOP'
-    const run = sendCW('CQ CQ DE W9ZA KM9J K', {
+    if (qsoStep >= QSO.length) {
+      qsoStep = 0
+      qsoLog.textContent = ''
+    }
+    const line = QSO[qsoStep++]
+    const { cw, en } = addLine(line)
+    morseHint.textContent = '■ CLICK TO SKIP'
+    const run = sendCW(line.cw, {
       sound: soundAllowed(),
-      onChar: soFar => (morseText.textContent = soFar),
+      pitch: OPS[line.op].pitch,
+      onChar: soFar => (cw.textContent = soFar),
       onKey: down => morseBtn.classList.toggle('keying', down),
     })
     morseRun = run
     window.setTimeout(() => {
-      if (morseRun === run) endMorse()
-    }, run.seconds * 1000 + 400)
+      if (morseRun !== run) return
+      cw.textContent = line.cw
+      en.textContent = line.en
+      endMorse()
+    }, run.seconds * 1000 + 300)
   })
 
   // 73 ("best regards") when someone heads off to email or GitHub
