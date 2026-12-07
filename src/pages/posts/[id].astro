@@ -1,0 +1,215 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import '../../styles/post.css'
+import { getAllPosts, getPostById } from '../../lib/api'
+import { getArticleCategory, getReadingTime } from '../../lib/archiveUtils'
+
+export function getStaticPaths() {
+  return getAllPosts().map(post => ({ params: { id: post.id } }))
+}
+
+const { id } = Astro.params
+const { title, date, content, tags, categories, Content } = getPostById(
+  id as string,
+)
+
+const category = getArticleCategory(id as string, title)
+const isHab = (categories || []).includes('HAB.education')
+const readingTime = getReadingTime(id as string)
+
+// Extract description from content (first 160 characters)
+const description =
+  content
+    .replace(/[#*`[\]()]/g, '') // Remove markdown formatting
+    .replace(/\n/g, ' ') // Replace newlines with spaces
+    .trim()
+    .substring(0, 160) + '...'
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  image: 'https://mayfieldjones.com/img/logo.png',
+  author: {
+    '@type': 'Person',
+    name: 'Dustin Mayfield-Jones',
+    url: 'https://mayfieldjones.com/about',
+  },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Mayfield Jones',
+    logo: {
+      '@type': 'ImageObject',
+      url: 'https://mayfieldjones.com/img/logo.png',
+    },
+  },
+  datePublished: new Date(date).toISOString(),
+  dateModified: new Date(date).toISOString(),
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': `https://mayfieldjones.com/posts/${id}`,
+  },
+  articleSection: category,
+  keywords: ['STEAM education', 'innovation', 'maker resources', category.toLowerCase()],
+  wordCount: content.split(' ').length,
+  timeRequired: readingTime,
+  inLanguage: 'en-US',
+}
+
+const keywords = [
+  category.toLowerCase(),
+  'STEAM education',
+  'innovation',
+  'maker resources',
+  ...title
+    .toLowerCase()
+    .split(' ')
+    .filter(word => word.length > 3),
+]
+---
+
+<BaseLayout
+  title={`${title} | Mayfield Jones`}
+  description={description}
+  keywords={keywords}
+  image="https://mayfieldjones.com/img/logo.png"
+  canonical={`https://mayfieldjones.com/posts/${id}`}
+  ogType="article"
+>
+  <Fragment slot="head">
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(structuredData)}
+    />
+  </Fragment>
+
+  <div class="content">
+    <div class="post-title">
+      <h1>{title}</h1>
+      <div class="post-meta">
+        <span class="post-date"
+          >{
+            new Date(date).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'long',
+              day: 'numeric',
+            })
+          }</span
+        >
+        {
+          tags.length > 0 ? (
+            <div class="post-tags">
+              {tags.map(tag => (
+                <span class="post-tag">{tag}</span>
+              ))}
+            </div>
+          ) : (
+            <span class="post-category">{category}</span>
+          )
+        }
+        <span class="post-reading-time">{readingTime}</span>
+      </div>
+    </div>
+
+    <main class="content-wrapper">
+      <article class="blog-content">
+        <Content />
+      </article>
+      {
+        !isHab && (
+          <div style="margin-top: 2rem; text-align: center">
+            <a href="/BreedingPhilosophy">
+              Curious about our breeding philosophy and how we select our
+              dogs? Visit our <strong>Breeding Philosophy</strong> page.
+            </a>
+          </div>
+        )
+      }
+      {
+        isHab && (
+          <div style="margin-top: 2rem; text-align: center">
+            <a href="/hab/archive">
+              Looking for more HAB.education content? Browse the{' '}
+              <strong>HAB Articles &amp; Interviews</strong>.
+            </a>
+          </div>
+        )
+      }
+
+      <div
+        class="related-articles"
+        style="margin-top: 3rem; padding: 2rem; background-color: #f8f8f8; border-radius: 8px"
+      >
+        <h3 style="color: #bf141c; margin-bottom: 1rem">Related Articles</h3>
+        {
+          !isHab && (
+            <div style="display: flex; flex-direction: column; gap: 0.5rem">
+              <a
+                href="/posts/2025-06-25-choosing-a-great-dane-breeder"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → The Family's Guide to Choosing a Great Dane Breeder
+              </a>
+              <a
+                href="/posts/2025-07-03-the-first-year"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → The First Year: A Comprehensive Guide to Great Dane Puppy
+                Development
+              </a>
+              <a
+                href="/posts/2025-06-24-laying-the-foundation"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → Laying the Foundation: Our Breeding Philosophy
+              </a>
+            </div>
+          )
+        }
+        {
+          isHab && (
+            <div style="display: flex; flex-direction: column; gap: 0.5rem">
+              <a
+                href="/hab/interviews"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → HAB.education Interviews
+              </a>
+              <a
+                href="/hab/data"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → Balloon Data Visualization
+              </a>
+              <a
+                href="/hab/lessons"
+                style="color: #bf141c; text-decoration: none"
+              >
+                → Educational Programs & Lessons
+              </a>
+            </div>
+          )
+        }
+      </div>
+    </main>
+  </div>
+</BaseLayout>
+
+<script>
+  const details = document.querySelectorAll<HTMLDetailsElement>(
+    '.blog-content details',
+  )
+  details.forEach(detail => {
+    const summary = detail.querySelector('summary')
+    summary?.addEventListener('click', event => {
+      event.preventDefault()
+      details.forEach(other => {
+        if (other !== detail && other.open) {
+          other.open = false
+        }
+      })
+      detail.open = !detail.open
+    })
+  })
+</script>

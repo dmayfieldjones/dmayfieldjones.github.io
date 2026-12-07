@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import { getAllPosts } from '../lib/api'
+import ArchiveClient from '../islands/archive/ArchiveClient'
+
+const allPosts = getAllPosts()
+// Show all posts (HAB.education posts are the remaining content)
+const posts = allPosts.filter(p => p.categories?.includes('HAB.education'))
+---
+
+<BaseLayout
+  title="7Sisters Articles"
+  description="Articles and insights from 7Sisters Farm."
+  canonical="https://mayfieldjones.com/archive"
+>
+  <div class="content">
+    <div class="post-title">
+      <h1>7Sisters Articles</h1>
+    </div>
+
+    <ArchiveClient posts={posts} client:load />
+  </div>
+</BaseLayout>

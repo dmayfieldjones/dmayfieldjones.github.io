@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import '@fontsource/press-start-2p'
+
+const keywords = [
+  'Dustin Mayfield-Jones',
+  'Karen Mayfield-Jones',
+  'entrepreneurship support',
+  'maker community',
+  'STEAM education',
+  'scientific research',
+  'Central Illinois',
+  'HAB.education',
+]
+---
+
+<BaseLayout
+  title="About | Dustin & Karen Mayfield-Jones"
+  description="Dustin and Karen Mayfield-Jones live in the Champaign-Urbana, Illinois area. Science, lab management and support for entrepreneurs, the law, STEAM education, and a lot of time underwater and in the air."
+  keywords={keywords}
+  image="https://mayfieldjones.com/img/logo.png"
+  canonical="https://mayfieldjones.com/about"
+  bare
+>
+  <main class="about">
+    <header class="inner">
+      <p class="kicker">ABOUT</p>
+      <h1>Dustin &amp; Karen Mayfield-Jones</h1>
+      <p class="lede">
+        Dustin and Karen live in the Champaign-Urbana, Illinois area. This site collects what they work on and what they do for
+        fun: a directory of Central Illinois makerspaces, a high-altitude balloon education program,
+        and their diving, caving, and flying.
+      </p>
+    </header>
+
+    <figure class="inner card photo">
+      <img
+        src="/img/wedding.png"
+        alt="Dustin and Karen with their rescue dog Kitty and their first Great Dane, Aubrey, in wedding tuxedos"
+      />
+      <figcaption>With Kitty and Aubrey, 2012</figcaption>
+    </figure>
+
+    <section class="inner pair">
+      <article class="card">
+        <p class="kicker">DUSTIN</p>
+        <p>
+          Dustin grew up in Iowa and went into science, with an interest in genetics, breeding, and
+          domestication. He has since moved from active research to managing labs and supporting
+          entrepreneurs.
+        </p>
+        <p>
+          He always wanted to chase his own research questions instead of someone else's. Now he
+          finally can, on his own schedule.
+        </p>
+        <p>
+          From 2015 to 2017 he co-founded and organized <a href="/hab">HAB.education</a>, a
+          grassroots program that used high-altitude balloon flights to teach STEAM. He also keeps
+          the <a href="/maker">Central Illinois maker network</a> directory up to date.
+        </p>
+        <p>
+          <a
+            href="https://scholar.google.com/citations?user=MkPrBuoAAAAJ&hl=en"
+            target="_blank"
+            rel="noopener noreferrer">Google Scholar profile ↗</a
+          >
+        </p>
+      </article>
+
+      <article class="card">
+        <p class="kicker">KAREN</p>
+        <p>
+          Karen grew up in Wildwood, Missouri, where her family has been for generations.
+        </p>
+        <p>
+          She is a litigation attorney and has spent more than 20 years raising money for Blood
+          Cancer United and mentoring people through its Man and Woman of the Year program.
+        </p>
+        <p>
+          She grew up with dachshunds and 4-H dog shows, and she's on most of the dives, caves, and
+          climbs on this site.
+        </p>
+      </article>
+    </section>
+
+    <section class="inner card danes">
+      <p class="kicker">THE FARM</p>
+      <p>
+        In 2023 they became the stewards of an 1895 brick farmhouse in Central Illinois, now 7 Sisters
+        Farm, where they raise Great Danes. That has its own site:{' '}
+        <a href="https://7SistersGreatDanes.com" target="_blank" rel="noopener noreferrer"
+          >7SistersGreatDanes.com ↗</a
+        >
+      </p>
+    </section>
+
+    <footer class="inner center">
+      <p class="kicker">CONTACT</p>
+      <p>
+        <a href="mailto:dustin@mayfieldjones.com">email</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://github.com/dmayfieldjones" target="_blank" rel="noopener noreferrer">github</a>
+      </p>
+      <p><a class="back" href="/">▲ BACK TO THE HOMEPAGE</a></p>
+    </footer>
+  </main>
+</BaseLayout>
+
+<style>
+  :global(body.bare) {
+    background: #02030a;
+    color: #e8eef5;
+  }
+
+  .about {
+    min-height: 100vh;
+    padding: 4rem 1.25rem 6rem;
+    font-family: 'Fira Sans', system-ui, sans-serif;
+    background: linear-gradient(#02030a, #070b24 40%, #0b1640);
+    line-height: 1.65;
+  }
+  .inner {
+    max-width: 880px;
+    margin: 0 auto 2rem;
+  }
+  .about :global(*) { box-sizing: border-box; }
+  .center { text-align: center; }
+  .dot { margin: 0 0.6rem; }
+
+  .kicker,
+  .back {
+    font-family: 'Press Start 2P', ui-monospace, Menlo, monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    line-height: 1.9;
+    opacity: 0.8;
+    margin: 0 0 0.75rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 0 0 1rem;
+  }
+  .lede { font-size: 1.15rem; max-width: 40rem; opacity: 0.9; }
+
+  .card {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 14px;
+    padding: 1.25rem 1.4rem;
+  }
+  .card p { margin: 0 0 0.9rem; }
+  .card p:last-child { margin-bottom: 0; }
+
+  .photo {
+    max-width: 420px;
+    padding: 0.75rem;
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 9px;
+  }
+  .photo figcaption { font-size: 0.85rem; opacity: 0.8; padding: 0.6rem 0.25rem 0; }
+
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.25rem;
+  }
+
+  a { color: #ffd2c2; }
+  .back { color: #ffd34d; text-decoration: none; opacity: 1; }
+  .back:hover { text-decoration: underline; }
+</style>

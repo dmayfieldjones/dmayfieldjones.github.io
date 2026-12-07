@@ -1,0 +1,46 @@
+---
+import BaseLayout from './BaseLayout.astro'
+import '../styles/hab-styles.css'
+
+interface Props {
+  title: string
+  description?: string
+  keywords?: string[]
+  image?: string
+  canonical?: string
+}
+
+const {
+  title,
+  description,
+  keywords,
+  image = 'https://mayfieldjones.com/img/logo.png',
+  canonical,
+} = Astro.props
+
+const fullTitle =
+  title === 'HAB.education | STEAM Education with High Altitude Balloons'
+    ? title
+    : `${title} | HAB.education`
+---
+
+<BaseLayout
+  title={fullTitle}
+  description={description}
+  keywords={keywords}
+  image={image}
+  canonical={canonical}
+  siteName="HAB.education"
+>
+  <div class="content">
+    <div class="post-title">
+      <h1>HAB.<span style="color: #bf141c">education</span></h1>
+      <p
+        style="text-align: center; color: #666; font-size: 1.1rem; margin-top: 0.5rem; font-style: italic"
+      >
+        STEAM Education with High Altitude Balloons
+      </p>
+    </div>
+    <slot />
+  </div>
+</BaseLayout>

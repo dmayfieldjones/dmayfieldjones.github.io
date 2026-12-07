@@ -1,0 +1,28 @@
+---
+---
+
+<nav class="navbar">
+  <div class="navbar-container">
+    <div class="hamburger-icon" id="hamburger">
+      <div class="hamburger-line"></div>
+      <div class="hamburger-line"></div>
+      <div class="hamburger-line"></div>
+    </div>
+  </div>
+  <ul class="navbar-menu" id="navbar-menu">
+    <li>
+      <a href="/">Home</a>
+    </li>
+  </ul>
+</nav>
+
+<script>
+  const hamburger = document.getElementById('hamburger')
+  const menu = document.getElementById('navbar-menu')
+  const lines = hamburger?.querySelectorAll('.hamburger-line')
+
+  hamburger?.addEventListener('click', () => {
+    const open = menu?.classList.toggle('show') ?? false
+    lines?.forEach(line => line.classList.toggle('open', open))
+  })
+</script>
