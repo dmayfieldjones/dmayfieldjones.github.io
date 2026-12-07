@@ -1,28 +1,92 @@
 ---
+import '@fontsource/press-start-2p'
+
+const links = [
+  { href: '/maker', label: 'Maker' },
+  { href: '/hab', label: 'Balloon program' },
+  { href: '/about', label: 'About' },
+]
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/'
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 ---
 
-<nav class="navbar">
-  <div class="navbar-container">
-    <div class="hamburger-icon" id="hamburger">
-      <div class="hamburger-line"></div>
-      <div class="hamburger-line"></div>
-      <div class="hamburger-line"></div>
-    </div>
-  </div>
-  <ul class="navbar-menu" id="navbar-menu">
-    <li>
-      <a href="/">Home</a>
-    </li>
+<nav class="site-nav" aria-label="Main">
+  <a class="home" href="/" aria-current={path === '/' ? 'page' : undefined}>
+    <img src="/img/family-tree-pixel.png" alt="" width="28" height="28" />
+    <span>MAYFIELD-JONES</span>
+  </a>
+  <ul>
+    {
+      links.map(l => (
+        <li>
+          <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+            {l.label}
+          </a>
+        </li>
+      ))
+    }
   </ul>
 </nav>
 
-<script>
-  const hamburger = document.getElementById('hamburger')
-  const menu = document.getElementById('navbar-menu')
-  const lines = hamburger?.querySelectorAll('.hamburger-line')
+<style>
+  .site-nav {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.7rem 1.25rem;
+    background: #02030a;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    font-family: 'Press Start 2P', ui-monospace, Menlo, monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+  }
+  .home {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #ffd34d;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .home img {
+    image-rendering: pixelated;
+  }
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.4rem 1.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul a {
+    color: #c9d3df;
+    text-decoration: none;
+    text-transform: uppercase;
+    padding: 0.3rem 0;
+    border-bottom: 2px solid transparent;
+  }
+  ul a:hover,
+  ul a[aria-current='page'] {
+    color: #fff;
+    border-bottom-color: #ffd34d;
+  }
 
-  hamburger?.addEventListener('click', () => {
-    const open = menu?.classList.toggle('show') ?? false
-    lines?.forEach(line => line.classList.toggle('open', open))
-  })
-</script>
+  @media (max-width: 600px) {
+    .site-nav {
+      padding: 0.6rem 0.75rem;
+      font-size: 0.5rem;
+    }
+    .home span {
+      display: none;
+    }
+    ul {
+      gap: 0.4rem 0.9rem;
+    }
+  }
+</style>
