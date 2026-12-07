@@ -127,7 +127,7 @@ const PEAK_FT = 109113
           We're both Amateur Extra class ham radio operators: <strong>W9ZA</strong>{' and '}<strong>KM9J</strong>. On the HF bands, our signals bend off the ionosphere, a layer of
           charged gas 50 to 600 miles up, and come back down far away, sometimes on another continent.
         </p>
-        <button class="skip-btn" id="morse" type="button" aria-label="Play our call signs, W9ZA and KM9J, in Morse code">
+        <button class="skip-btn" id="morse" type="button" aria-label="Play CQ CQ DE W9ZA KM9J K in Morse code">
           <svg class="skip" viewBox="0 0 800 160" shape-rendering="crispEdges" aria-hidden="true">
             <defs>
               <linearGradient id="iono" x1="0" y1="0" x2="0" y2="1">
@@ -149,7 +149,8 @@ const PEAK_FT = 109113
             <rect x="304" y="140" width="12" height="6" fill="#ffd34d"></rect>
             <rect x="584" y="140" width="12" height="6" fill="#ffd34d"></rect>
           </svg>
-          <span class="morse-hint">▶ PLAY OUR CALL SIGNS IN MORSE</span>
+          <span class="morse-hint" id="morse-hint">▶ CLICK TO CALL CQ IN MORSE</span>
+          <span class="morse-text" id="morse-text" aria-hidden="true"></span>
         </button>
       </div>
 
@@ -356,7 +357,7 @@ const PEAK_FT = 109113
       <div class="inner reveal center" id="continue-box">
         <p class="kicker">SURFACE INTERVAL</p>
         <h2>Contact</h2>
-        <p class="links">
+        <p class="links" id="contact-links">
           <a href="mailto:dustin@mayfieldjones.com">email</a>
           <span>·</span>
           <a href="https://github.com/dmayfieldjones" target="_blank" rel="noopener noreferrer">github</a>
@@ -708,6 +709,16 @@ const PEAK_FT = 109113
   .skip-btn:hover .morse-hint { opacity: 1; text-decoration: underline; }
   .skip-btn.keying .hop { stroke: #fff; filter: drop-shadow(0 0 6px #ffd34d); }
   .skip-btn.keying .skip-label.call { fill: #fff; }
+  .morse-text {
+    display: block;
+    min-height: 1.2em;
+    margin-top: 0.5rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: #9dffb0;
+  }
+  .morse-text:not(:empty)::after { content: '_'; animation: blink 0.8s steps(1) infinite; }
   .skip-label { font-family: 'Press Start 2P', monospace; font-size: 11px; fill: #c9b6ff; }
   .skip-label.call { fill: #ffd34d; }
   .hop {
@@ -1029,34 +1040,137 @@ const PEAK_FT = 109113
 
   document.querySelector('.press-start')?.addEventListener('click', () => playOnClick(sfx.start))
 
-  // ── Morse: W9ZA KM9J at about 17 words per minute ──
+  // ── Morse (CW) ──
+  // Sounds like a receiver: a 650 Hz sine keyed with 5 ms edges (what a real transmitter's
+  // keying envelope does), faint band noise underneath, 18 wpm (1 unit = 1.2 / wpm s).
   const MORSE: Record<string, string> = {
-    W: '.--', '9': '----.', Z: '--..', A: '.-', K: '-.-', M: '--', J: '.---',
+    A: '.-', C: '-.-.', D: '-..', E: '.', J: '.---', K: '-.-', M: '--', Q: '--.-', W: '.--', Z: '--..',
+    '3': '...--', '7': '--...', '9': '----.',
   }
-  const morseBtn = document.getElementById('morse')!
-  let morseBusy = false
-  morseBtn.addEventListener('click', () => {
-    if (morseBusy) return
-    morseBusy = true
-    const unit = 0.07
-    const ctx = soundAllowed() ? audio() : undefined
+  const CW_UNIT = 1.2 / 18
+  let cwStop: (() => void) | undefined
+
+  /** Send `text` in CW. Calls onChar as each character starts. Returns its length in seconds. */
+  function sendCW(text: string, opts: { sound: boolean; onChar?: (soFar: string) => void; onKey?: (down: boolean) => void }) {
+    cwStop?.()
+    const ctx = opts.sound ? audio() : undefined
+    const timers: number[] = []
+    const nodes: AudioScheduledSourceNode[] = []
+    const lead = ctx ? 0.05 : 0 // audio starts a beat later; keep the visuals in step
+    const later = (sec: number, fn: () => void) => timers.push(window.setTimeout(fn, (sec + lead) * 1000))
+    const t0 = ctx ? ctx.currentTime + lead : 0
     let at = 0
-    for (const word of ['W9ZA', 'KM9J']) {
-      for (const ch of word) {
-        for (const sym of MORSE[ch]) {
-          const len = (sym === '.' ? 1 : 3) * unit
-          if (ctx) tone(ctx, 700, at, len, 0.04)
-          const start = at
-          window.setTimeout(() => morseBtn.classList.add('keying'), start * 1000)
-          window.setTimeout(() => morseBtn.classList.remove('keying'), (start + len) * 1000)
-          at += len + unit // gap between dits and dahs
-        }
-        at += 2 * unit // gap between letters (3 units total)
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i]
+      if (ch === ' ') {
+        at += 4 * CW_UNIT // word gap: 7 units, 3 already added after the letter
+        continue
       }
-      at += 4 * unit // gap between words (7 units total)
+      const soFar = text.slice(0, i + 1)
+      later(at, () => opts.onChar?.(soFar))
+      for (const sym of MORSE[ch] ?? '') {
+        const len = (sym === '.' ? 1 : 3) * CW_UNIT
+        if (ctx) {
+          const osc = ctx.createOscillator()
+          const g = ctx.createGain()
+          osc.type = 'sine'
+          osc.frequency.value = 650
+          const t = t0 + at
+          g.gain.setValueAtTime(0, t)
+          g.gain.linearRampToValueAtTime(0.18, t + 0.005)
+          g.gain.setValueAtTime(0.18, t + len - 0.005)
+          g.gain.linearRampToValueAtTime(0, t + len)
+          osc.connect(g).connect(ctx.destination)
+          osc.start(t)
+          osc.stop(t + len + 0.01)
+          nodes.push(osc)
+        }
+        const start = at
+        later(start, () => opts.onKey?.(true))
+        later(start + len, () => opts.onKey?.(false))
+        at += len + CW_UNIT // gap inside a letter: 1 unit
+      }
+      at += 2 * CW_UNIT // letter gap: 3 units
     }
-    window.setTimeout(() => (morseBusy = false), at * 1000)
+
+    if (ctx) {
+      // receiver hiss: band-passed white noise around the tone, fading in and out
+      const dur = at + 0.4
+      const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate)
+      const data = buf.getChannelData(0)
+      for (let k = 0; k < data.length; k++) data[k] = Math.random() * 2 - 1
+      const noise = ctx.createBufferSource()
+      noise.buffer = buf
+      const bp = ctx.createBiquadFilter()
+      bp.type = 'bandpass'
+      bp.frequency.value = 700
+      bp.Q.value = 0.8
+      const ng = ctx.createGain()
+      ng.gain.setValueAtTime(0, t0 - 0.05)
+      ng.gain.linearRampToValueAtTime(0.035, t0 + 0.15)
+      ng.gain.setValueAtTime(0.035, t0 + at)
+      ng.gain.linearRampToValueAtTime(0, t0 + dur)
+      noise.connect(bp).connect(ng).connect(ctx.destination)
+      noise.start(t0 - 0.05)
+      noise.stop(t0 + dur)
+      nodes.push(noise)
+    }
+
+    const stop = () => {
+      timers.forEach(id => window.clearTimeout(id))
+      nodes.forEach(n => {
+        try {
+          n.stop()
+        } catch {
+          // already stopped
+        }
+      })
+      opts.onKey?.(false)
+      cwStop = undefined
+    }
+    later(at + 0.4, () => {
+      cwStop = undefined
+    })
+    cwStop = stop
+    return { seconds: at, stop }
+  }
+
+  const morseBtn = document.getElementById('morse')!
+  const morseText = document.getElementById('morse-text')!
+  const morseHint = document.getElementById('morse-hint')!
+  let morseRun: { stop: () => void } | undefined
+  function endMorse() {
+    morseRun = undefined
+    morseHint.textContent = '▶ CLICK TO CALL CQ IN MORSE'
+  }
+  morseBtn.addEventListener('click', () => {
+    if (morseRun) {
+      morseRun.stop()
+      endMorse()
+      return
+    }
+    morseText.textContent = ''
+    morseHint.textContent = '■ CLICK TO STOP'
+    const run = sendCW('CQ CQ DE W9ZA KM9J K', {
+      sound: soundAllowed(),
+      onChar: soFar => (morseText.textContent = soFar),
+      onKey: down => morseBtn.classList.toggle('keying', down),
+    })
+    morseRun = run
+    window.setTimeout(() => {
+      if (morseRun === run) endMorse()
+    }, run.seconds * 1000 + 400)
   })
+
+  // 73 ("best regards") when someone heads off to email or GitHub
+  document.querySelectorAll('#contact-links a').forEach(a =>
+    a.addEventListener('click', () => {
+      if (!soundAllowed()) return
+      if (morseRun) endMorse()
+      sendCW('73', { sound: true })
+    }),
+  )
 
   // ── CONTINUE? countdown when the footer comes into view ──
   const countdown = document.getElementById('countdown')!
