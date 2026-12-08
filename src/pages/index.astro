@@ -369,6 +369,24 @@ const PEAK_FT = 109113
       </div>
     </section>
 
+    <!-- ─────────── STAGE 8 · THE ABYSS ─────────── -->
+    <section class="zone zone-deep">
+      <div class="glow" aria-hidden="true"><i style="left:8%;top:22%;animation-delay:0s"></i><i style="left:23%;top:64%;animation-delay:2.6s"></i><i style="left:41%;top:38%;animation-delay:5.1s"></i><i style="left:62%;top:78%;animation-delay:1.4s"></i><i style="left:77%;top:30%;animation-delay:3.8s"></i><i style="left:91%;top:58%;animation-delay:6.3s"></i><i style="left:52%;top:12%;animation-delay:4.4s"></i></div>
+      <div class="inner reveal">
+        <p class="kicker">STAGE 8 · THE ABYSS</p>
+        <p class="deep-note">We stop at about 130 feet. The ocean keeps going.</p>
+      </div>
+      <div class="marker" data-alt="-1090">
+        <span class="m-alt">1,090 ft</span><span class="m-txt">Deepest scuba dive on record (2014)</span>
+      </div>
+      <div class="marker" data-alt="-12500">
+        <span class="m-alt">12,500 ft</span><span class="m-txt">Wreck of the Titanic</span>
+      </div>
+      <div class="marker" data-alt="-35876">
+        <span class="m-alt">35,876 ft</span><span class="m-txt">Challenger Deep, the deepest point in the ocean</span>
+      </div>
+    </section>
+
     <!-- ─────────── SURFACE INTERVAL ─────────── -->
     <footer class="zone zone-abyss">
       <div class="inner reveal center" id="continue-box">
@@ -457,7 +475,22 @@ const PEAK_FT = 109113
   .zone-ground { background: linear-gradient(#a9d3f2, #eef3e6 35%, #e6dcc5 85%, #8a6c4a); color: #2b2117; }
   .zone-cave { background: linear-gradient(#8a6c4a, #3a2c1f 40%, #16110c); color: #efe6da; }
   .zone-water { background: linear-gradient(#16110c, #0b4552 25%, #062a33 70%, #020d10); color: #dff4f5; }
-  .zone-abyss { background: linear-gradient(#020d10, #000); color: #dff4f5; padding-bottom: 8rem; }
+  .zone-deep { position: relative; background: linear-gradient(#020d10, #01060a); color: #dff4f5; }
+  .zone-deep .marker { margin-top: 9rem; }
+  .deep-note { font-size: 1.1rem; opacity: 0.8; }
+  /* faint bioluminescence: a few pixels that slowly glow and fade */
+  .glow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .glow i {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: #6ff7e8;
+    box-shadow: 0 0 6px 2px rgba(111, 247, 232, 0.6);
+    opacity: 0;
+    animation: glow 7.5s steps(6) infinite;
+  }
+  @keyframes glow { 0%, 100% { opacity: 0; transform: translateY(0); } 40%, 60% { opacity: 0.8; } 50% { transform: translateY(-6px); } }
+  .zone-abyss { background: linear-gradient(#01060a, #000); color: #dff4f5; padding-bottom: 8rem; }
 
   /* ── hero ── */
   .hero { text-align: center; min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
@@ -984,6 +1017,7 @@ const PEAK_FT = 109113
 
   @media (prefers-reduced-motion: reduce) {
     .balloon, .press-start, .caustics, .continue.over, .hop, .alien-eye { animation: none !important; }
+    .glow { display: none; }
     .alien, .alien-say, .alien-tip, .alien-grow { transition: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
@@ -1045,7 +1079,7 @@ const PEAK_FT = 109113
     value.textContent = Math.abs(alt).toLocaleString('en-US')
     const p = pressureAtm(alt)
     pres.textContent =
-      p < 0.001 ? `~${p.toExponential(0)} atm` : `${below ? '≈' : ''}${p < 0.1 ? p.toFixed(4) : p.toFixed(2)} atm`
+      p < 0.001 ? `~${p.toExponential(0)} atm` : `${below ? '≈' : ''}${p < 0.1 ? p.toFixed(4) : p < 100 ? p.toFixed(2) : Math.round(p).toLocaleString('en-US')} atm`
     const max = document.documentElement.scrollHeight - window.innerHeight
     const progress = max > 0 ? window.scrollY / max : 0
     dot.style.left = `calc(${(progress * 100).toFixed(1)}% - 5px)`
