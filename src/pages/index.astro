@@ -69,8 +69,10 @@ const PEAK_FT = 109113
       <!-- 12×20 pixel-art balloon, one rect per run of pixels; a small alien hides behind it -->
       <div class="balloon" id="balloon" aria-hidden="true">
       <svg class="alien" viewBox="0 0 8 8" shape-rendering="crispEdges">
-        <rect x="1" y="0" width="1" height="1" fill="#ffd34d"></rect>
-        <rect x="6" y="0" width="1" height="1" fill="#ffd34d"></rect>
+        <rect class="alien-grow" x="1" y="-1" width="1" height="2" fill="#5cc85c"></rect>
+        <rect class="alien-grow" x="6" y="-1" width="1" height="2" fill="#5cc85c"></rect>
+        <rect class="alien-tip" x="1" y="0" width="1" height="1" fill="#ffd34d"></rect>
+        <rect class="alien-tip" x="6" y="0" width="1" height="1" fill="#ffd34d"></rect>
         <rect x="2" y="1" width="1" height="1" fill="#5cc85c"></rect>
         <rect x="5" y="1" width="1" height="1" fill="#5cc85c"></rect>
         <rect x="2" y="2" width="4" height="1" fill="#7ee07e"></rect>
@@ -80,6 +82,7 @@ const PEAK_FT = 109113
         <rect class="alien-eye" x="5" y="3" width="1" height="2" fill="#02030a"></rect>
         <rect x="3" y="5" width="2" height="1" fill="#3a9a3a"></rect>
       </svg>
+      <span class="alien-say" id="alien-say">HI!</span>
       <svg class="balloon-art" viewBox="0 0 12 20" shape-rendering="crispEdges">
         <g fill="#f4f1ea">
           <rect x="3" y="0" width="6" height="1"></rect>
@@ -499,7 +502,7 @@ const PEAK_FT = 109113
     right: 12%;
     width: 48px;
     animation: drift 9s steps(12) infinite;
-    z-index: 1;
+    z-index: 2; /* above the hero text, so taps reach it on phones */
   }
   /* a bigger hover target than the 48px balloon */
   .balloon::before { content: ''; position: absolute; inset: -16px; }
@@ -510,13 +513,60 @@ const PEAK_FT = 109113
     left: 25%;
     top: 10%;
     width: 66.67%;
+    overflow: visible;
     transform-origin: 0 100%;
     transition: transform 0.45s steps(4);
   }
+  /* antennae stretch up two pixels once he's out, and shrink first when he hides */
+  .alien-tip { transition: transform 0.2s steps(2); }
+  .alien-grow {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0);
+    transition: transform 0.2s steps(2);
+  }
+  .balloon:hover .alien-tip,
+  .balloon.peek .alien-tip { transform: translateY(-2px); transition-delay: 0.65s; }
+  .balloon:hover .alien-grow,
+  .balloon.peek .alien-grow { transform: none; transition-delay: 0.65s; }
   .balloon:hover .alien,
   .balloon.peek .alien {
     transform: translateX(62.5%);
     transition-delay: 0.15s;
+  }
+  /* speech bubble above the alien once it has peeked out */
+  .alien-say {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: -4px;
+    padding: 0.35rem 0.4rem 0.3rem;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 0.5rem;
+    line-height: 1;
+    white-space: nowrap;
+    color: #02030a;
+    background: #f4f1ea;
+    box-shadow: 0 0 0 2px #02030a, 0 0 0 4px #f4f1ea;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity 0s, transform 0.2s steps(2);
+    pointer-events: none;
+  }
+  .alien-say::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 2px;
+    border: 4px solid transparent;
+    border-top-color: #f4f1ea;
+    border-right-color: #f4f1ea;
+    margin-top: 4px;
+  }
+  .balloon:hover .alien-say,
+  .balloon.peek .alien-say {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.6s;
   }
   .balloon:hover .alien-eye,
   .balloon.peek .alien-eye { animation: alien-blink 2.4s steps(1) 0.8s infinite; }
@@ -928,7 +978,7 @@ const PEAK_FT = 109113
 
   @media (prefers-reduced-motion: reduce) {
     .balloon, .press-start, .caustics, .continue.over, .hop, .alien-eye { animation: none !important; }
-    .alien { transition: none; }
+    .alien, .alien-say, .alien-tip, .alien-grow { transition: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
 </style>
@@ -1111,9 +1161,16 @@ const PEAK_FT = 109113
 
   // the alien behind the balloon: peeks on hover (CSS), or on tap for touch screens
   const balloonEl = document.getElementById('balloon')!
+  const alienSay = document.getElementById('alien-say')!
+  const ALIEN_LINES = ['HI!', '73!', 'BEEP?']
+  let alienLine = 0
+  // change the line while he's hidden, so the next peek says something new
+  const nextLine = () => window.setTimeout(() => (alienSay.textContent = ALIEN_LINES[++alienLine % ALIEN_LINES.length]), 500)
   balloonEl.addEventListener('mouseenter', () => playAmbient(sfx.alien))
+  balloonEl.addEventListener('mouseleave', nextLine)
   balloonEl.addEventListener('click', () => {
     if (balloonEl.classList.toggle('peek')) playOnClick(sfx.alien)
+    else nextLine()
   })
 
   // ── Morse (CW) ──
