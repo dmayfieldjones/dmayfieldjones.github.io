@@ -498,12 +498,16 @@ const PEAK_FT = 109113
   }
   .balloon {
     position: absolute;
-    top: 7rem;
+    top: 5.5rem;
     right: 12%;
     width: 48px;
-    animation: drift 9s steps(12) infinite;
+    /* bob (transform) + a slow wander across the empty sky above the hero (translate) */
+    animation: drift 9s steps(12) infinite, wander 80s steps(160) infinite alternate;
     z-index: 2; /* above the hero text, so taps reach it on phones */
   }
+  /* hold still while someone is looking, so the alien is easy to catch */
+  .balloon:hover,
+  .balloon.peek { animation-play-state: paused; }
   /* a bigger hover target than the 48px balloon */
   .balloon::before { content: ''; position: absolute; inset: -16px; }
   .balloon-art { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
@@ -956,11 +960,13 @@ const PEAK_FT = 109113
   :global(body.retro) .card img { border-radius: 0; filter: contrast(1.15) saturate(1.3); }
 
   @keyframes blink { 50% { opacity: 0; } }
+  /* stays right of the family-tree sprite: from right 12% to just past its edge */
+  @keyframes wander { from { translate: 0 0; } 50% { translate: calc(-19vw + 85px) 10px; } to { translate: calc(-38vw + 170px) 0; } }
   @keyframes drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-10px, -14px); } }
     @keyframes shimmer { from { transform: translateX(-3%); } to { transform: translateX(3%); } }
 
   @media (max-width: 700px) {
-    .balloon { right: 6%; top: 5rem; width: 34px; }
+    .balloon { right: 6%; top: 5rem; width: 34px; animation: drift 9s steps(12) infinite; }
     .zone { padding: 4rem 1rem; }
     .feature { grid-template-columns: 1fr; }
     .wide img { height: 240px; }
