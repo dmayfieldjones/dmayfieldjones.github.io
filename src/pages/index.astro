@@ -382,6 +382,62 @@ const PEAK_FT = 109113
       <div class="marker" data-alt="-12500">
         <span class="m-alt">12,500 ft</span><span class="m-txt">Wreck of the Titanic</span>
       </div>
+      <!-- original 24×15 pixel anglerfish; its lure glows, it patrols the dark -->
+      <div class="angler-lane" aria-hidden="true">
+        <svg class="angler" id="angler" viewBox="0 0 24 15" shape-rendering="crispEdges">
+          <rect class="lure" x="2" y="0" width="2" height="1" fill="#6ff7e8"></rect>
+          <rect class="lure" x="2" y="1" width="2" height="1" fill="#6ff7e8"></rect>
+          <rect x="4" y="1" width="2" height="1" fill="#8a7c99"></rect>
+          <rect x="6" y="2" width="1" height="1" fill="#8a7c99"></rect>
+          <rect x="7" y="3" width="1" height="1" fill="#8a7c99"></rect>
+          <rect x="11" y="3" width="5" height="1" fill="#5b4f6b"></rect>
+          <rect x="8" y="4" width="1" height="1" fill="#8a7c99"></rect>
+          <rect x="9" y="4" width="9" height="1" fill="#5b4f6b"></rect>
+          <rect x="7" y="5" width="12" height="1" fill="#5b4f6b"></rect>
+          <rect x="22" y="5" width="2" height="1" fill="#6c5e7d"></rect>
+          <rect x="6" y="6" width="2" height="1" fill="#5b4f6b"></rect>
+          <rect x="8" y="6" width="1" height="1" fill="#f4f1ea"></rect>
+          <rect x="9" y="6" width="1" height="1" fill="#02030a"></rect>
+          <rect x="10" y="6" width="10" height="1" fill="#5b4f6b"></rect>
+          <rect x="21" y="6" width="3" height="1" fill="#6c5e7d"></rect>
+          <rect x="5" y="7" width="3" height="1" fill="#5b4f6b"></rect>
+          <rect x="8" y="7" width="2" height="1" fill="#f4f1ea"></rect>
+          <rect x="10" y="7" width="11" height="1" fill="#5b4f6b"></rect>
+          <rect x="21" y="7" width="2" height="1" fill="#6c5e7d"></rect>
+          <rect x="4" y="8" width="1" height="1" fill="#5b4f6b"></rect>
+          <rect x="5" y="8" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="6" y="8" width="1" height="1" fill="#12090f"></rect>
+          <rect x="7" y="8" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="8" y="8" width="1" height="1" fill="#12090f"></rect>
+          <rect x="9" y="8" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="10" y="8" width="11" height="1" fill="#5b4f6b"></rect>
+          <rect x="21" y="8" width="1" height="1" fill="#6c5e7d"></rect>
+          <rect x="4" y="9" width="7" height="1" fill="#12090f"></rect>
+          <rect x="11" y="9" width="10" height="1" fill="#5b4f6b"></rect>
+          <rect x="21" y="9" width="2" height="1" fill="#6c5e7d"></rect>
+          <rect x="3" y="10" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="4" y="10" width="1" height="1" fill="#12090f"></rect>
+          <rect x="5" y="10" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="6" y="10" width="1" height="1" fill="#12090f"></rect>
+          <rect x="7" y="10" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="8" y="10" width="1" height="1" fill="#12090f"></rect>
+          <rect x="9" y="10" width="1" height="1" fill="#e8e6d8"></rect>
+          <rect x="10" y="10" width="2" height="1" fill="#7a6c8a"></rect>
+          <rect x="12" y="10" width="9" height="1" fill="#5b4f6b"></rect>
+          <rect x="22" y="10" width="2" height="1" fill="#6c5e7d"></rect>
+          <rect x="3" y="11" width="7" height="1" fill="#3d3349"></rect>
+          <rect x="10" y="11" width="4" height="1" fill="#7a6c8a"></rect>
+          <rect x="14" y="11" width="7" height="1" fill="#5b4f6b"></rect>
+          <rect x="23" y="11" width="1" height="1" fill="#6c5e7d"></rect>
+          <rect x="4" y="12" width="5" height="1" fill="#3d3349"></rect>
+          <rect x="9" y="12" width="6" height="1" fill="#7a6c8a"></rect>
+          <rect x="15" y="12" width="5" height="1" fill="#5b4f6b"></rect>
+          <rect x="9" y="13" width="6" height="1" fill="#7a6c8a"></rect>
+          <rect x="15" y="13" width="3" height="1" fill="#5b4f6b"></rect>
+          <rect x="11" y="14" width="1" height="1" fill="#6c5e7d"></rect>
+          <rect x="14" y="14" width="1" height="1" fill="#6c5e7d"></rect>
+        </svg>
+      </div>
       <div class="marker" data-alt="-35876">
         <span class="m-alt">35,876 ft</span><span class="m-txt">Challenger Deep, the deepest point in the ocean</span>
       </div>
@@ -490,6 +546,26 @@ const PEAK_FT = 109113
     animation: glow 7.5s steps(6) infinite;
   }
   @keyframes glow { 0%, 100% { opacity: 0; transform: translateY(0); } 40%, 60% { opacity: 0.8; } 50% { transform: translateY(-6px); } }
+  .angler-lane { max-width: 880px; margin: 7rem auto 0; height: 100px; }
+  .angler {
+    display: block;
+    width: 150px;
+    height: auto;
+    overflow: visible;
+    animation: swim 36s infinite;
+  }
+  .angler .lure { animation: lure 2.4s steps(4) infinite; filter: drop-shadow(0 0 1px #6ff7e8) drop-shadow(0 0 3px #6ff7e8); }
+  .angler:hover { animation-play-state: paused; }
+  .angler:hover .lure { animation-duration: 0.6s; }
+  @keyframes lure { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+  /* faces left: swims left, turns, swims back right (flipped), turns again */
+  @keyframes swim {
+    0% { transform: translateX(min(60vw, 600px)) scaleX(1); animation-timing-function: steps(36); }
+    46% { transform: translateX(0) scaleX(1); animation-timing-function: steps(1, end); }
+    50% { transform: translateX(0) scaleX(-1); animation-timing-function: steps(36); }
+    96% { transform: translateX(min(60vw, 600px)) scaleX(-1); animation-timing-function: steps(1, end); }
+    100% { transform: translateX(min(60vw, 600px)) scaleX(1); }
+  }
   .zone-abyss { background: linear-gradient(#01060a, #000); color: #dff4f5; padding-bottom: 8rem; }
 
   /* ── hero ── */
@@ -1000,6 +1076,8 @@ const PEAK_FT = 109113
 
   @media (max-width: 700px) {
     .balloon { right: 6%; top: 5rem; width: 34px; animation: drift 9s steps(12) infinite; }
+    .angler { width: 96px; }
+    .angler-lane { height: 70px; }
     .zone { padding: 4rem 1rem; }
     .feature { grid-template-columns: 1fr; }
     .wide img { height: 240px; }
@@ -1018,6 +1096,7 @@ const PEAK_FT = 109113
   @media (prefers-reduced-motion: reduce) {
     .balloon, .press-start, .caustics, .continue.over, .hop, .alien-eye { animation: none !important; }
     .glow { display: none; }
+    .angler, .angler .lure { animation: none; }
     .alien, .alien-say, .alien-tip, .alien-grow { transition: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
