@@ -66,8 +66,21 @@ const PEAK_FT = 109113
     <!-- ─────────── NEAR SPACE ─────────── -->
     <section class="zone zone-space">
       <div class="stars"></div>
-      <!-- 12×20 pixel-art balloon, one rect per run of pixels -->
-      <svg class="balloon" viewBox="0 0 12 20" shape-rendering="crispEdges" aria-hidden="true">
+      <!-- 12×20 pixel-art balloon, one rect per run of pixels; a small alien hides behind it -->
+      <div class="balloon" id="balloon" aria-hidden="true">
+      <svg class="alien" viewBox="0 0 8 8" shape-rendering="crispEdges">
+        <rect x="1" y="0" width="1" height="1" fill="#ffd34d"></rect>
+        <rect x="6" y="0" width="1" height="1" fill="#ffd34d"></rect>
+        <rect x="2" y="1" width="1" height="1" fill="#5cc85c"></rect>
+        <rect x="5" y="1" width="1" height="1" fill="#5cc85c"></rect>
+        <rect x="2" y="2" width="4" height="1" fill="#7ee07e"></rect>
+        <rect x="1" y="3" width="6" height="3" fill="#7ee07e"></rect>
+        <rect x="2" y="6" width="4" height="1" fill="#7ee07e"></rect>
+        <rect class="alien-eye" x="2" y="3" width="1" height="2" fill="#02030a"></rect>
+        <rect class="alien-eye" x="5" y="3" width="1" height="2" fill="#02030a"></rect>
+        <rect x="3" y="5" width="2" height="1" fill="#3a9a3a"></rect>
+      </svg>
+      <svg class="balloon-art" viewBox="0 0 12 20" shape-rendering="crispEdges">
         <g fill="#f4f1ea">
           <rect x="3" y="0" width="6" height="1"></rect>
           <rect x="1" y="1" width="10" height="1"></rect>
@@ -83,6 +96,7 @@ const PEAK_FT = 109113
         <rect x="4" y="16" width="4" height="3" fill="#bf141c"></rect>
         <rect x="5" y="17" width="1" height="1" fill="#ffd34d"></rect>
       </svg>
+      </div>
       <div class="inner hero reveal">
         <img src="/img/family-tree-pixel.png" alt="Mayfield-Jones family tree" class="sprite" width="192" height="192" />
         <p class="pixel-name">MAYFIELD-JONES</p>
@@ -487,6 +501,29 @@ const PEAK_FT = 109113
     animation: drift 9s steps(12) infinite;
     z-index: 1;
   }
+  /* a bigger hover target than the 48px balloon */
+  .balloon::before { content: ''; position: absolute; inset: -16px; }
+  .balloon-art { position: relative; z-index: 1; display: block; width: 100%; height: auto; }
+  /* the alien sits hidden behind the envelope (balloon pixels 3–11 × 2–10) */
+  .alien {
+    position: absolute;
+    left: 25%;
+    top: 10%;
+    width: 66.67%;
+    transform-origin: 0 100%;
+    transition: transform 0.45s steps(4);
+  }
+  .balloon:hover .alien,
+  .balloon.peek .alien {
+    transform: translateX(62.5%);
+    transition-delay: 0.15s;
+  }
+  .balloon:hover .alien-eye,
+  .balloon.peek .alien-eye { animation: alien-blink 2.4s steps(1) 0.8s infinite; }
+  @keyframes alien-blink {
+    0%, 90% { transform: none; }
+    92%, 96% { transform: translateY(1px) scaleY(0.5); }
+  }
 
   /* ── markers ── */
   .marker {
@@ -890,7 +927,8 @@ const PEAK_FT = 109113
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .balloon, .press-start, .caustics, .continue.over, .hop { animation: none; }
+    .balloon, .press-start, .caustics, .continue.over, .hop, .alien-eye { animation: none !important; }
+    .alien { transition: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
 </style>
@@ -1031,6 +1069,12 @@ const PEAK_FT = 109113
     start: () => melody([[392.0, 0.08], [523.25, 0.08], [659.25, 0.08], [783.99, 0.16], [659.25, 0.08], [783.99, 0.3]]),
     tick: () => melody([[880, 0.04]], 0.025),
     gameOver: () => melody([[523.25, 0.18], [493.88, 0.18], [466.16, 0.18], [440, 0.18], [349.23, 0.5]], 0.04),
+    alien: () => {
+      const ctx = audio()
+      if (!ctx) return
+      tone(ctx, 700, 0, 0.12, 0.035, 1500)
+      tone(ctx, 1500, 0.13, 0.16, 0.035, 600)
+    },
     launch: () => {
       const ctx = audio()
       if (ctx) tone(ctx, 180, 0, 0.7, 0.04, 1800)
@@ -1064,6 +1108,13 @@ const PEAK_FT = 109113
   })
 
   document.querySelector('.press-start')?.addEventListener('click', () => playOnClick(sfx.start))
+
+  // the alien behind the balloon: peeks on hover (CSS), or on tap for touch screens
+  const balloonEl = document.getElementById('balloon')!
+  balloonEl.addEventListener('mouseenter', () => playAmbient(sfx.alien))
+  balloonEl.addEventListener('click', () => {
+    if (balloonEl.classList.toggle('peek')) playOnClick(sfx.alien)
+  })
 
   // ── Morse (CW) ──
   // Sounds like a receiver: a 650 Hz sine keyed with 5 ms edges (what a real transmitter's
