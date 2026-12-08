@@ -379,10 +379,7 @@ const PEAK_FT = 109113
       <div class="marker" data-alt="-1090">
         <span class="m-alt">1,090 ft</span><span class="m-txt">Deepest scuba dive on record (2014)</span>
       </div>
-      <div class="marker" data-alt="-12500">
-        <span class="m-alt">12,500 ft</span><span class="m-txt">Wreck of the Titanic</span>
-      </div>
-      <!-- original 34×24 pixel anglerfish: glowing lure and belly spots, flicking tail, moving jaw -->
+      <!-- in its real range (≈3,300–13,000 ft); original 34×24 pixel anglerfish: glowing lure and belly spots, flicking tail, moving jaw -->
       <div class="angler-lane" aria-hidden="true">
         <svg class="angler" id="angler" viewBox="0 0 34 24" shape-rendering="crispEdges">
           <rect x="19" y="1" width="1" height="1" fill="#1a1424"></rect>
@@ -560,6 +557,9 @@ const PEAK_FT = 109113
           </g>
         </svg>
       </div>
+      <div class="marker" data-alt="-12500">
+        <span class="m-alt">12,500 ft</span><span class="m-txt">Wreck of the Titanic</span>
+      </div>
       <div class="marker" data-alt="-35876">
         <span class="m-alt">35,876 ft</span><span class="m-txt">Challenger Deep, the deepest point in the ocean</span>
       </div>
@@ -577,6 +577,230 @@ const PEAK_FT = 109113
         </p>
         <p class="continue" aria-live="polite"><span id="cont-text">CONTINUE?</span> <span id="countdown">9</span></p>
         <button class="relaunch" id="relaunch" type="button">▲ LAUNCH AGAIN</button>
+      </div>
+      <!-- original pixel art: a saucer wreck half-buried on the floor of the deep; hover to light the cockpit -->
+      <div class="wreck" id="wreck" aria-hidden="true">
+        <div class="bubbles"><i style="left:51%;animation-delay:0s"></i><i style="left:53%;animation-delay:1.7s"></i><i style="left:50%;animation-delay:3.1s"></i><i style="left:54%;animation-delay:4.6s"></i></div>
+        <svg class="wreck-art" viewBox="0 0 60 26" shape-rendering="crispEdges">
+          <rect x="26" y="4" width="5" height="1" fill="#0b1216"></rect>
+          <rect x="24" y="5" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="31" y="5" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="23" y="6" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="33" y="6" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="22" y="7" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="34" y="7" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="42" y="7" width="5" height="1" fill="#0b1216"></rect>
+          <rect x="21" y="8" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="35" y="8" width="7" height="1" fill="#0b1216"></rect>
+          <rect x="47" y="8" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="21" y="9" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="35" y="9" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="48" y="9" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="20" y="10" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="48" y="10" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="20" y="11" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="46" y="11" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="20" y="12" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="45" y="12" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="18" y="13" width="3" height="1" fill="#0b1216"></rect>
+          <rect x="43" y="13" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="15" y="14" width="3" height="1" fill="#0b1216"></rect>
+          <rect x="40" y="14" width="3" height="1" fill="#0b1216"></rect>
+          <rect x="13" y="15" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="38" y="15" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="12" y="16" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="37" y="16" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="11" y="17" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="35" y="17" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="9" y="18" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="33" y="18" width="2" height="1" fill="#0b1216"></rect>
+          <rect x="30" y="19" width="3" height="1" fill="#0b1216"></rect>
+          <rect x="51" y="19" width="3" height="1" fill="#0b1216"></rect>
+          <rect x="23" y="20" width="7" height="1" fill="#0b1216"></rect>
+          <rect x="50" y="20" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="54" y="20" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="49" y="21" width="1" height="1" fill="#0b1216"></rect>
+          <rect x="55" y="21" width="1" height="1" fill="#0b1216"></rect>
+          <g class="glass">
+            <rect x="26" y="5" width="4" height="1" fill="#2f6f6c"></rect>
+            <rect x="30" y="5" width="1" height="1" fill="#05090b"></rect>
+            <rect x="24" y="6" width="7" height="1" fill="#2f6f6c"></rect>
+            <rect x="31" y="6" width="1" height="1" fill="#05090b"></rect>
+            <rect x="32" y="6" width="1" height="1" fill="#2f6f6c"></rect>
+            <rect x="23" y="7" width="2" height="1" fill="#6fb8b0"></rect>
+            <rect x="25" y="7" width="6" height="1" fill="#2f6f6c"></rect>
+            <rect x="31" y="7" width="2" height="1" fill="#05090b"></rect>
+            <rect x="33" y="7" width="1" height="1" fill="#2f6f6c"></rect>
+            <rect x="22" y="8" width="3" height="1" fill="#6fb8b0"></rect>
+            <rect x="25" y="8" width="7" height="1" fill="#2f6f6c"></rect>
+            <rect x="32" y="8" width="1" height="1" fill="#05090b"></rect>
+            <rect x="33" y="8" width="2" height="1" fill="#0f2e33"></rect>
+            <rect x="22" y="9" width="3" height="1" fill="#6fb8b0"></rect>
+            <rect x="25" y="9" width="3" height="1" fill="#2f6f6c"></rect>
+            <rect x="28" y="9" width="7" height="1" fill="#0f2e33"></rect>
+            <rect x="21" y="10" width="1" height="1" fill="#2f6f6c"></rect>
+            <rect x="22" y="10" width="1" height="1" fill="#6fb8b0"></rect>
+            <rect x="23" y="10" width="2" height="1" fill="#2f6f6c"></rect>
+            <rect x="25" y="10" width="11" height="1" fill="#0f2e33"></rect>
+            <rect x="21" y="11" width="13" height="1" fill="#0f2e33"></rect>
+            <rect x="21" y="12" width="10" height="1" fill="#0f2e33"></rect>
+            <rect x="21" y="13" width="6" height="1" fill="#0f2e33"></rect>
+            <rect x="21" y="14" width="2" height="1" fill="#0f2e33"></rect>
+          </g>
+          <g class="lit">
+            <rect x="26" y="5" width="4" height="1" fill="#4fa39c"></rect>
+            <rect x="30" y="5" width="1" height="1" fill="#05090b"></rect>
+            <rect x="24" y="6" width="7" height="1" fill="#4fa39c"></rect>
+            <rect x="31" y="6" width="1" height="1" fill="#05090b"></rect>
+            <rect x="32" y="6" width="1" height="1" fill="#4fa39c"></rect>
+            <rect x="23" y="7" width="2" height="1" fill="#b4f0e8"></rect>
+            <rect x="25" y="7" width="6" height="1" fill="#4fa39c"></rect>
+            <rect x="31" y="7" width="2" height="1" fill="#05090b"></rect>
+            <rect x="33" y="7" width="1" height="1" fill="#4fa39c"></rect>
+            <rect x="22" y="8" width="3" height="1" fill="#b4f0e8"></rect>
+            <rect x="25" y="8" width="7" height="1" fill="#4fa39c"></rect>
+            <rect x="32" y="8" width="1" height="1" fill="#05090b"></rect>
+            <rect x="33" y="8" width="2" height="1" fill="#2a6f6c"></rect>
+            <rect x="22" y="9" width="3" height="1" fill="#b4f0e8"></rect>
+            <rect x="25" y="9" width="3" height="1" fill="#4fa39c"></rect>
+            <rect x="28" y="9" width="7" height="1" fill="#2a6f6c"></rect>
+            <rect x="21" y="10" width="1" height="1" fill="#4fa39c"></rect>
+            <rect x="22" y="10" width="1" height="1" fill="#b4f0e8"></rect>
+            <rect x="23" y="10" width="2" height="1" fill="#4fa39c"></rect>
+            <rect x="25" y="10" width="11" height="1" fill="#2a6f6c"></rect>
+            <rect x="21" y="11" width="13" height="1" fill="#2a6f6c"></rect>
+            <rect x="21" y="12" width="10" height="1" fill="#2a6f6c"></rect>
+            <rect x="21" y="13" width="6" height="1" fill="#2a6f6c"></rect>
+            <rect x="21" y="14" width="2" height="1" fill="#2a6f6c"></rect>
+          </g>
+          <g class="ufo-alien">
+            <rect x="26" y="5" width="1" height="1" fill="#ffd34d"></rect>
+            <rect x="29" y="5" width="1" height="1" fill="#ffd34d"></rect>
+            <rect x="26" y="6" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="29" y="6" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="26" y="7" width="4" height="1" fill="#7ee07e"></rect>
+            <rect x="25" y="8" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="26" y="8" width="1" height="1" fill="#02030a"></rect>
+            <rect x="27" y="8" width="2" height="1" fill="#7ee07e"></rect>
+            <rect x="29" y="8" width="1" height="1" fill="#02030a"></rect>
+            <rect x="30" y="8" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="25" y="9" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="26" y="9" width="1" height="1" fill="#02030a"></rect>
+            <rect x="27" y="9" width="2" height="1" fill="#7ee07e"></rect>
+            <rect x="29" y="9" width="1" height="1" fill="#02030a"></rect>
+            <rect x="30" y="9" width="1" height="1" fill="#7ee07e"></rect>
+            <rect x="26" y="10" width="4" height="1" fill="#7ee07e"></rect>
+          </g>
+          <rect x="42" y="8" width="2" height="1" fill="#a9bcc3"></rect>
+          <rect x="44" y="8" width="3" height="1" fill="#7a8f98"></rect>
+          <rect x="36" y="9" width="4" height="1" fill="#a9bcc3"></rect>
+          <rect x="40" y="9" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="46" y="9" width="2" height="1" fill="#4b5e68"></rect>
+          <rect x="31" y="10" width="5" height="1" fill="#a9bcc3"></rect>
+          <rect x="36" y="10" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="42" y="10" width="6" height="1" fill="#4b5e68"></rect>
+          <rect x="27" y="11" width="5" height="1" fill="#a9bcc3"></rect>
+          <rect x="32" y="11" width="7" height="1" fill="#7a8f98"></rect>
+          <rect x="39" y="11" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="24" y="12" width="5" height="1" fill="#a9bcc3"></rect>
+          <rect x="29" y="12" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="35" y="12" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="42" y="12" width="3" height="1" fill="#2c3a42"></rect>
+          <rect x="21" y="13" width="4" height="1" fill="#a9bcc3"></rect>
+          <rect x="25" y="13" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="31" y="13" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="38" y="13" width="5" height="1" fill="#2c3a42"></rect>
+          <rect x="18" y="14" width="3" height="1" fill="#a9bcc3"></rect>
+          <rect x="21" y="14" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="27" y="14" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="34" y="14" width="6" height="1" fill="#2c3a42"></rect>
+          <rect x="15" y="15" width="3" height="1" fill="#a9bcc3"></rect>
+          <rect x="18" y="15" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="24" y="15" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="31" y="15" width="7" height="1" fill="#2c3a42"></rect>
+          <rect x="13" y="16" width="1" height="1" fill="#05090b"></rect>
+          <rect x="14" y="16" width="6" height="1" fill="#7a8f98"></rect>
+          <rect x="20" y="16" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="27" y="16" width="10" height="1" fill="#2c3a42"></rect>
+          <rect x="12" y="17" width="4" height="1" fill="#7a8f98"></rect>
+          <rect x="16" y="17" width="7" height="1" fill="#4b5e68"></rect>
+          <rect x="23" y="17" width="12" height="1" fill="#2c3a42"></rect>
+          <rect x="10" y="18" width="3" height="1" fill="#7a8f98"></rect>
+          <rect x="13" y="18" width="6" height="1" fill="#4b5e68"></rect>
+          <rect x="19" y="18" width="14" height="1" fill="#2c3a42"></rect>
+          <rect x="10" y="19" width="6" height="1" fill="#4b5e68"></rect>
+          <rect x="16" y="19" width="14" height="1" fill="#2c3a42"></rect>
+          <rect x="11" y="20" width="1" height="1" fill="#4b5e68"></rect>
+          <rect x="12" y="20" width="4" height="1" fill="#2c3a42"></rect>
+          <rect x="51" y="20" width="2" height="1" fill="#7a8f98"></rect>
+          <rect x="53" y="20" width="1" height="1" fill="#4b5e68"></rect>
+          <rect x="50" y="21" width="2" height="1" fill="#4b5e68"></rect>
+          <rect x="52" y="21" width="3" height="1" fill="#2c3a42"></rect>
+          <g class="lights">
+            <rect class="l0" x="42" y="11" width="1" height="1" fill="#3a2a1a"></rect>
+            <rect class="l1" x="36" y="12" width="1" height="1" fill="#6ff7e8"></rect>
+            <rect class="l2" x="30" y="14" width="1" height="1" fill="#ffb347"></rect>
+            <rect class="l0" x="25" y="15" width="1" height="1" fill="#3a2a1a"></rect>
+            <rect class="l1" x="19" y="17" width="1" height="1" fill="#6ff7e8"></rect>
+            <rect class="l2" x="13" y="18" width="1" height="1" fill="#ffb347"></rect>
+          </g>
+          <rect x="10" y="17" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="13" y="17" width="3" height="1" fill="#2a3c38"></rect>
+          <rect x="10" y="18" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="11" y="18" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="13" y="18" width="3" height="1" fill="#1f2e2b"></rect>
+          <rect x="16" y="18" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="7" y="19" width="3" height="1" fill="#2a3c38"></rect>
+          <rect x="10" y="19" width="8" height="1" fill="#1f2e2b"></rect>
+          <rect x="18" y="19" width="3" height="1" fill="#2a3c38"></rect>
+          <rect x="5" y="20" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="7" y="20" width="3" height="1" fill="#1f2e2b"></rect>
+          <rect x="10" y="20" width="1" height="1" fill="#16211f"></rect>
+          <rect x="11" y="20" width="2" height="1" fill="#1f2e2b"></rect>
+          <rect x="13" y="20" width="3" height="1" fill="#16211f"></rect>
+          <rect x="16" y="20" width="5" height="1" fill="#1f2e2b"></rect>
+          <rect x="21" y="20" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="31" y="20" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="34" y="20" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="41" y="20" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="45" y="20" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="0" y="21" width="5" height="1" fill="#2a3c38"></rect>
+          <rect x="5" y="21" width="5" height="1" fill="#1f2e2b"></rect>
+          <rect x="10" y="21" width="8" height="1" fill="#16211f"></rect>
+          <rect x="18" y="21" width="5" height="1" fill="#1f2e2b"></rect>
+          <rect x="23" y="21" width="8" height="1" fill="#2a3c38"></rect>
+          <rect x="31" y="21" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="32" y="21" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="34" y="21" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="35" y="21" width="6" height="1" fill="#2a3c38"></rect>
+          <rect x="41" y="21" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="42" y="21" width="3" height="1" fill="#2a3c38"></rect>
+          <rect x="45" y="21" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="46" y="21" width="3" height="1" fill="#2a3c38"></rect>
+          <rect x="51" y="21" width="1" height="1" fill="#2a3c38"></rect>
+          <rect x="0" y="22" width="7" height="1" fill="#1f2e2b"></rect>
+          <rect x="7" y="22" width="14" height="1" fill="#16211f"></rect>
+          <rect x="21" y="22" width="28" height="1" fill="#1f2e2b"></rect>
+          <rect x="49" y="22" width="2" height="1" fill="#2a3c38"></rect>
+          <rect x="51" y="22" width="1" height="1" fill="#1f2e2b"></rect>
+          <rect x="52" y="22" width="8" height="1" fill="#2a3c38"></rect>
+          <rect x="0" y="23" width="5" height="1" fill="#1f2e2b"></rect>
+          <rect x="5" y="23" width="18" height="1" fill="#16211f"></rect>
+          <rect x="23" y="23" width="8" height="1" fill="#1f2e2b"></rect>
+          <rect x="31" y="23" width="1" height="1" fill="#16211f"></rect>
+          <rect x="32" y="23" width="2" height="1" fill="#1f2e2b"></rect>
+          <rect x="34" y="23" width="1" height="1" fill="#16211f"></rect>
+          <rect x="35" y="23" width="6" height="1" fill="#1f2e2b"></rect>
+          <rect x="41" y="23" width="1" height="1" fill="#16211f"></rect>
+          <rect x="42" y="23" width="3" height="1" fill="#1f2e2b"></rect>
+          <rect x="45" y="23" width="1" height="1" fill="#16211f"></rect>
+          <rect x="46" y="23" width="14" height="1" fill="#1f2e2b"></rect>
+          <rect x="0" y="24" width="49" height="1" fill="#16211f"></rect>
+          <rect x="49" y="24" width="2" height="1" fill="#1f2e2b"></rect>
+          <rect x="51" y="24" width="1" height="1" fill="#16211f"></rect>
+          <rect x="52" y="24" width="8" height="1" fill="#1f2e2b"></rect>
+          <rect x="0" y="25" width="60" height="1" fill="#16211f"></rect>
+        </svg>
       </div>
     </footer>
 
@@ -699,7 +923,42 @@ const PEAK_FT = 109113
     96% { transform: translateX(min(60vw, 600px)) scaleX(-1); animation-timing-function: steps(1, end); }
     100% { transform: translateX(min(60vw, 600px)) scaleX(1); }
   }
-  .zone-abyss { background: linear-gradient(#01060a, #000); color: #dff4f5; padding-bottom: 8rem; }
+  .zone-abyss { background: linear-gradient(#01060a, #020a0c); color: #dff4f5; padding-bottom: 0; }
+  /* the wreck sits on the seafloor, which runs to the edges of the page */
+  .wreck {
+    position: relative;
+    width: min(560px, 92%);
+    margin: 5rem auto 0;
+    isolation: isolate; /* keeps the seafloor strip behind the art but above the footer */
+  }
+  .wreck::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: 15.4%; translate: -50% 0; z-index: -1;
+    /* same bands as the sprite's seafloor: top edge, two mid rows, then dark */
+    background: linear-gradient(#2a3c38 0 25%, #1f2e2b 25% 75%, #16211f 75%); }
+  .zone-abyss { overflow: hidden; }
+  .wreck-art { display: block; width: 100%; height: auto; }
+  .wreck .lit, .wreck .ufo-alien { opacity: 0; transition: opacity 0.3s steps(3); }
+  .wreck:hover .lit, .wreck:hover .ufo-alien,
+  .wreck.on .lit, .wreck.on .ufo-alien { opacity: 1; }
+  .wreck .lights .l0 { animation: blink 1.7s steps(1) infinite; }
+  .wreck .lights .l1 { animation: blink 2.9s steps(1) 0.8s infinite; }
+  .wreck:hover .lights .l0, .wreck.on .lights .l0 { animation-duration: 0.4s; }
+  .wreck:hover .lights .l1, .wreck.on .lights .l1 { animation-duration: 0.55s; }
+  /* bubbles leaking from the cracked dome */
+  .bubbles { position: absolute; left: 0; right: 0; top: 22%; height: 0; pointer-events: none; }
+  .bubbles i {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border: 1px solid rgba(180, 240, 232, 0.6);
+    opacity: 0;
+    animation: bubble 6s steps(12) infinite;
+  }
+  @keyframes bubble {
+    0% { opacity: 0; transform: translateY(0); }
+    10% { opacity: 0.9; }
+    80% { opacity: 0.5; transform: translate(3px, -110px); }
+    100% { opacity: 0; transform: translate(0, -140px); }
+  }
 
   /* ── hero ── */
   .hero { text-align: center; min-height: 70vh; display: flex; flex-direction: column; justify-content: center; }
@@ -1229,7 +1488,8 @@ const PEAK_FT = 109113
   @media (prefers-reduced-motion: reduce) {
     .balloon, .press-start, .caustics, .continue.over, .hop, .alien-eye { animation: none !important; }
     .glow { display: none; }
-    .angler, .angler .lure, .angler .jaw, .angler .tail, .angler .spots { animation: none; }
+    .angler, .angler .lure, .angler .jaw, .angler .tail, .angler .spots, .wreck .lights rect { animation: none; }
+    .bubbles { display: none; }
     .alien, .alien-say, .alien-tip, .alien-grow { transition: none; }
     .reveal { opacity: 1; transform: none; transition: none; }
   }
@@ -1378,6 +1638,28 @@ const PEAK_FT = 109113
       tone(ctx, 1500, 0.13, 0.16, 0.035, 600)
     },
     chomp: () => melody([[130.81, 0.07], [0, 0.04], [123.47, 0.07], [0, 0.04], [116.54, 0.1]], 0.05),
+    ufo: () => {
+      const ctx = audio()
+      if (!ctx) return
+      // a wobbly sci-fi warble: a slow vibrato on a square wave
+      const osc = ctx.createOscillator()
+      const lfo = ctx.createOscillator()
+      const depth = ctx.createGain()
+      const gain = ctx.createGain()
+      const t = ctx.currentTime
+      osc.type = 'square'
+      osc.frequency.value = 520
+      lfo.frequency.value = 9
+      depth.gain.value = 90
+      lfo.connect(depth).connect(osc.frequency)
+      gain.gain.setValueAtTime(0.035, t)
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.9)
+      osc.connect(gain).connect(ctx.destination)
+      osc.start(t)
+      lfo.start(t)
+      osc.stop(t + 0.95)
+      lfo.stop(t + 0.95)
+    },
     launch: () => {
       const ctx = audio()
       if (ctx) tone(ctx, 180, 0, 0.7, 0.04, 1800)
@@ -1413,6 +1695,13 @@ const PEAK_FT = 109113
   document.querySelector('.press-start')?.addEventListener('click', () => playOnClick(sfx.start))
 
   document.getElementById('angler')?.addEventListener('mouseenter', () => playAmbient(sfx.chomp))
+
+  // the wreck: hover (or tap) lights the cockpit and shows who's still aboard
+  const wreck = document.getElementById('wreck')!
+  wreck.addEventListener('mouseenter', () => playAmbient(sfx.ufo))
+  wreck.addEventListener('click', () => {
+    if (wreck.classList.toggle('on')) playOnClick(sfx.ufo)
+  })
 
   // the alien behind the balloon: peeks on hover (CSS), or on tap for touch screens
   const balloonEl = document.getElementById('balloon')!
