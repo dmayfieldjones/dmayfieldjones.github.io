@@ -4,11 +4,15 @@ import '@fontsource/press-start-2p'
 const links = [
   { href: '/maker', label: 'Maker' },
   { href: '/hab', label: 'Balloon program' },
+  { href: '/games', label: 'Games' },
   { href: '/about', label: 'About' },
 ]
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
-const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
+// the games live at their own addresses but belong under Games
+const section = ['/hop', '/cave'].includes(path) ? '/games' : path
+const isCurrent = (href: string) =>
+  section === href || section.startsWith(`${href}/`)
 ---
 
 <nav class="site-nav" aria-label="Main">
@@ -20,7 +24,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     {
       links.map(l => (
         <li>
-          <a href={l.href} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+          <a
+            href={l.href}
+            aria-current={isCurrent(l.href) ? 'page' : undefined}
+          >
             {l.label}
           </a>
         </li>
@@ -87,6 +94,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     }
     ul {
       gap: 0.4rem 0.9rem;
+    }
+  }
+  /* narrowest phones: keep all four links on one line */
+  @media (max-width: 360px) {
+    .site-nav {
+      gap: 0.5rem;
+      font-size: 0.44rem;
+      letter-spacing: 0.02em;
+    }
+    ul {
+      gap: 0.4rem 0.65rem;
     }
   }
 </style>

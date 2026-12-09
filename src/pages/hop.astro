@@ -1,0 +1,758 @@
+---
+import '@fontsource/press-start-2p'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import '../styles/game.css'
+---
+
+<BaseLayout
+  title="Launch Day Hop"
+  description="A little retro farm-crossing game."
+  bare
+  bodyClass="hop-page"
+>
+  <main class="hop">
+    <h1>LAUNCH DAY HOP</h1>
+    <canvas
+      id="game"
+      width="624"
+      height="816"
+      aria-label="Launch Day Hop game board"></canvas>
+    <div class="buttons">
+      <button type="button" id="pause">PAUSE</button>
+      <button type="button" id="sound">SOUND ON</button>
+    </div>
+    <p class="keys">Arrows or WASD to hop · P pauses · M mutes</p>
+    <p class="swipes">Tap to hop forward · swipe to go sideways or back</p>
+    <p>Cross the road, ride the creek and get all four Danes home.</p>
+    <a href="/cave">Next adventure: cave dive →</a>
+  </main>
+</BaseLayout>
+
+<script>
+  import { DIVER_KAREN, DIVER_DUSTIN } from '../lib/diverSprites'
+
+  const canvas = document.getElementById('game') as HTMLCanvasElement
+  const g = canvas.getContext('2d')!
+  g.scale(3, 3) // everything below is in 208×272 game pixels
+  const logo = new Image()
+  logo.src = '/img/Colorlogo_nobackground.png'
+
+  const T = 16 // tile size in game pixels
+  const COLS = 13
+  const W = COLS * T
+  const SKY = 32 // horizon with the farm sign and wind turbines
+  const TOP = T + SKY // HUD, then sky
+  const START_ROW = 12
+  const SLOTS = [0, 4, 8, 12] // kennel columns, one per Dane
+  const TIME = 30
+  // Shown when all four kennels are filled. Write your own message here.
+  const WIN_MESSAGE = ['ALL THE PUPS', 'ARE HOME!']
+
+  // --- sprites: one character per pixel ---------------------------------
+  const PALETTE: Record<string, string> = {
+    y: '#ffd95a', // blonde
+    d: '#d9a62e', // blonde shadow
+    s: '#f3c7a0', // skin
+    k: '#1b1b28',
+    h: '#b98a52', // sandy hair
+    A: '#dfe6f2', // air tank, regulator
+    G: '#8ff3ff', // mask glass
+    R: '#1b1b28', // black wetsuit
+    F: '#1b1b28', // black fins
+    P: '#ff5fb0', // pink fins
+    e: '#2f7fe0', // blue eyes
+    t: '#2bb7a8', // tank top
+    j: '#3d5fb5', // jeans
+    b: '#7a4a2a', // boots, collar
+    f: '#c98a4b', // fawn dane
+    m: '#3a2a22', // muzzle
+    w: '#ffffff', // smile
+  }
+  const FRONT = [
+    '......yyyy......',
+    '....yyyyyyyy....',
+    '...yyyyyyyyyy...',
+    '...yyssssssyy...',
+    '..dysessssesyd..',
+    '..yyssssssssyy..',
+    '..dyyswwwwsyyd..',
+    '..yydtssssttdy..',
+    '..dyyttttttyyd..',
+    '...ydttttttdy...',
+    '...s.tttttt.s...',
+    '.....jjjjjj.....',
+    '.....jj..jj.....',
+    '.....jj..jj.....',
+    '....bbb..bbb....',
+    '................',
+  ]
+  const BACK = [
+    '................',
+    '......yyyy......',
+    '.....yyydyy.....',
+    '....yyyydyyy....',
+    '....dyyyyyyd....',
+    '....ddyyyydd....',
+    '.....dyyyyd.....',
+    '...ttyydyyytt...',
+    '..sttydyyydtts..',
+    '..s.yydyydyy.s..',
+    '..s.dyyydyyd.s..',
+    '.....ydjjdy.....',
+    '.....jj..jj.....',
+    '.....jj..jj.....',
+    '....bbb..bbb....',
+    '................',
+  ]
+  const DOG = [
+    '................',
+    '.....ffffff.....',
+    '...mmffffffmm...',
+    '..mmmffffffmmm..',
+    '..mmfkmffmkfmm..',
+    '..mmfmmffmmfmm..',
+    '..mm.mmmmmm.mm..',
+    '.....mmkkmm.....',
+    '.....mmmmmm.....',
+    '.....bbbbbb.....',
+    '....ffffffff....',
+    '...ffffffffff...',
+    '...ff.ffff.ff...',
+    '...ff.ffff.ff...',
+    '..fff......fff..',
+    '................',
+  ]
+
+  // the four Danes, one per kennel: fawn, black, brindle, fawn
+  const BRINDLE = DOG.map((row, j) =>
+    [...row]
+      .map((c, i) => (c === 'f' && (i + 2 * j) % 5 < 2 ? 'z' : c))
+      .join(''),
+  )
+  const DANES = [
+    { rows: DOG, colors: PALETTE },
+    {
+      rows: DOG,
+      colors: { ...PALETTE, f: '#16161d', m: '#34343f', k: '#d9a860' },
+    },
+    { rows: BRINDLE, colors: { ...PALETTE, f: '#a9713d', z: '#3b2616' } },
+    { rows: DOG, colors: PALETTE },
+  ]
+
+  function sprite(rows: string[], x: number, y: number, colors = PALETTE) {
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++) {
+        const c = colors[row[i]]
+        if (c) rect(x + i, y + j, 1, 1, c)
+      }
+    })
+  }
+  function silhouette(rows: string[], x: number, y: number, c = '#02030a') {
+    rows.forEach((row, j) => {
+      for (let i = 0; i < row.length; i++)
+        if (row[i] !== '.') rect(x + i, y + j, 1, 1, c)
+    })
+  }
+  function rect(x: number, y: number, w: number, h: number, c: string) {
+    g.fillStyle = c
+    g.fillRect(Math.round(x), Math.round(y), w, h)
+  }
+  function text(
+    s: string,
+    x: number,
+    y: number,
+    c = '#fff',
+    align: CanvasTextAlign = 'center',
+  ) {
+    g.font = "8px 'Press Start 2P', monospace"
+    g.textAlign = align
+    g.textBaseline = 'top'
+    g.fillStyle = c
+    g.fillText(s, x, y)
+  }
+
+  // --- lanes ------------------------------------------------------------
+  type Kind =
+    'tractor' | 'combine' | 'wagon' | 'pickup' | 'van' | 'log' | 'ear' | 'diver'
+  interface Lane {
+    row: number
+    kind: Kind
+    speed: number // game pixels per second, negative = leftward
+    len: number // in tiles
+    count: number
+  }
+  const LANES: Lane[] = [
+    { row: 1, kind: 'log', speed: 26, len: 4, count: 2 },
+    { row: 2, kind: 'diver', speed: -30, len: 2, count: 3 },
+    { row: 3, kind: 'ear', speed: 20, len: 3, count: 3 },
+    { row: 4, kind: 'log', speed: 36, len: 3, count: 2 },
+    { row: 5, kind: 'diver', speed: -22, len: 3, count: 3 },
+    { row: 7, kind: 'pickup', speed: -48, len: 2, count: 2 },
+    { row: 8, kind: 'combine', speed: 18, len: 3, count: 2 },
+    { row: 9, kind: 'van', speed: -34, len: 2, count: 2 },
+    { row: 10, kind: 'wagon', speed: 24, len: 3, count: 2 },
+    { row: 11, kind: 'tractor', speed: -20, len: 1, count: 3 },
+  ]
+  const SPAN = W + 5 * T // objects wrap around this distance
+
+  let clock = 0 // seconds of play, drives lanes and diver dives
+  const objects = (l: Lane) =>
+    Array.from({ length: l.count }, (_, i) => {
+      const raw =
+        (i * SPAN) / l.count +
+        l.row * 23 +
+        clock * l.speed * (1 + (level - 1) * 0.15)
+      return (((raw % SPAN) + SPAN) % SPAN) - 4 * T
+    })
+
+  // the first diver group in each diver lane dives now and then
+  const diveState = (i: number) => {
+    if (i !== 0) return 'up'
+    const p = clock % 6
+    return p < 3.6 ? 'up' : p < 4.4 ? 'warn' : p < 5.5 ? 'down' : 'warn'
+  }
+
+  // --- state ------------------------------------------------------------
+  type Mode = 'title' | 'play' | 'dying' | 'paused' | 'over' | 'won'
+  let mode: Mode = 'title'
+  let level = 1
+  let score = 0
+  let best = 0
+  try {
+    best = Number(localStorage.getItem('hop-best')) || 0
+  } catch {
+    /* storage blocked: the high score just isn't kept */
+  }
+  let lives = 3
+  let time = TIME
+  let wait = 0
+  let filled: boolean[] = SLOTS.map(() => false)
+  const player = {
+    x: 6 * T,
+    row: START_ROW,
+    furthest: START_ROW,
+    fromX: 0,
+    fromY: 0,
+    hop: 0,
+    back: true,
+  }
+  // bonus: a Morse call sign beeping in an empty kennel
+  const bonus = { slot: -1, timer: 5 }
+
+  function resetPlayer() {
+    Object.assign(player, {
+      x: 6 * T,
+      row: START_ROW,
+      furthest: START_ROW,
+      hop: 0,
+      back: true,
+    })
+    time = TIME
+  }
+  function newGame() {
+    level = 1
+    score = 0
+    lives = 3
+    clock = 0
+    filled = SLOTS.map(() => false)
+    bonus.slot = -1
+    bonus.timer = 5
+    resetPlayer()
+    mode = 'play'
+    jingle([392, 523, 659, 784])
+  }
+
+  function addScore(n: number) {
+    score += n
+    if (score > best) {
+      best = score
+      try {
+        localStorage.setItem('hop-best', String(best))
+      } catch {
+        /* see above */
+      }
+    }
+  }
+
+  // --- sound ------------------------------------------------------------
+  let actx: AudioContext | undefined
+  let muted = false
+  function beep(
+    freq: number,
+    at = 0,
+    dur = 0.06,
+    type: OscillatorType = 'square',
+  ) {
+    if (muted || !actx) return
+    const o = actx.createOscillator()
+    const v = actx.createGain()
+    const t = actx.currentTime + at
+    o.type = type
+    o.frequency.value = freq
+    v.gain.setValueAtTime(0.05, t)
+    v.gain.exponentialRampToValueAtTime(0.001, t + dur)
+    o.connect(v).connect(actx.destination)
+    o.start(t)
+    o.stop(t + dur)
+  }
+  const jingle = (notes: number[]) =>
+    notes.forEach((f, i) => beep(f, i * 0.09, 0.09))
+  const bark = () => [0, 0.14].forEach(at => beep(160, at, 0.1, 'sawtooth'))
+  function unlockAudio() {
+    actx ??= new AudioContext()
+    if (actx.state === 'suspended') void actx.resume()
+  }
+
+  // --- rules ------------------------------------------------------------
+  function die() {
+    mode = 'dying'
+    wait = 1.2
+    lives--
+    jingle([330, 262, 196, 131])
+  }
+
+  function move(dx: number, dy: number) {
+    unlockAudio()
+    if (mode === 'title' || mode === 'over') return newGame()
+    if (mode === 'won') {
+      if (wait > 0) return
+      level++
+      filled = SLOTS.map(() => false)
+      resetPlayer()
+      mode = 'play'
+      return
+    }
+    if (mode !== 'play' || player.hop > 0) return
+    const row = Math.min(START_ROW, Math.max(0, player.row + dy))
+    const x = Math.min(W - T, Math.max(0, player.x + dx * T))
+    if (row === player.row && x === player.x) return
+    Object.assign(player, {
+      fromX: player.x,
+      fromY: player.row,
+      x,
+      row,
+      hop: 0.1,
+    })
+    if (dy) player.back = dy < 0
+    beep(520, 0, 0.04)
+  }
+
+  function arrive() {
+    const slot = SLOTS.findIndex(c => Math.abs(player.x - c * T) <= 7)
+    if (slot < 0 || filled[slot]) return die()
+    filled[slot] = true
+    addScore(50 + Math.ceil(time) * 10)
+    if (slot === bonus.slot) {
+      addScore(200)
+      jingle([988, 1319, 1760])
+      bonus.slot = -1
+      bonus.timer = 6
+    }
+    bark()
+    if (filled.every(Boolean)) {
+      addScore(1000)
+      mode = 'won'
+      wait = 1
+      jingle([523, 659, 784, 1047, 784, 1047])
+    } else resetPlayer()
+  }
+
+  function update(dt: number) {
+    if (mode === 'paused') return
+    clock += dt
+    if (mode === 'won') wait -= dt
+    if (mode === 'dying' && (wait -= dt) <= 0) {
+      if (lives > 0) {
+        resetPlayer()
+        mode = 'play'
+      } else mode = 'over'
+    }
+    if (mode !== 'play') return
+
+    if ((bonus.timer -= dt) <= 0) {
+      const open = SLOTS.map((_, i) => i).filter(i => !filled[i])
+      bonus.slot =
+        bonus.slot < 0 ? open[Math.floor(Math.random() * open.length)] : -1
+      bonus.timer = bonus.slot < 0 ? 7 : 5
+    }
+    if ((time -= dt) <= 0) return die()
+    if (player.hop > 0) {
+      player.hop -= dt
+      if (player.hop > 0) return
+      if (player.row < player.furthest) {
+        player.furthest = player.row
+        addScore(10)
+      }
+      if (player.row === 0) return arrive()
+    }
+
+    const lane = LANES.find(l => l.row === player.row)
+    if (!lane) return
+    const xs = objects(lane)
+    if (player.row >= 7) {
+      if (xs.some(x => player.x + 12 > x && player.x + 4 < x + lane.len * T))
+        die()
+      return
+    }
+    // creek: the middle of the player has to be on something floating
+    const mid = player.x + T / 2
+    const onSomething = xs.some(
+      (x, i) =>
+        mid >= x - 2 &&
+        mid <= x + lane.len * T + 2 &&
+        !(lane.kind === 'diver' && diveState(i) === 'down'),
+    )
+    if (!onSomething) return die()
+    player.x += lane.speed * (1 + (level - 1) * 0.15) * dt
+    if (player.x < -T / 2 || player.x > W - T / 2) die()
+  }
+
+  // --- drawing ----------------------------------------------------------
+  const rowY = (row: number) => TOP + row * T
+
+  function wheel(x: number, y: number, size: number) {
+    rect(x, y, size, size, '#14141c')
+    rect(x + 1, y + 1, size - 2, size - 2, '#555a68')
+  }
+
+  function drawObject(l: Lane, x: number, i: number) {
+    const y = rowY(l.row)
+    const w = l.len * T
+    const right = l.speed > 0
+    // x offset measured from the nose of the vehicle
+    const at = (off: number, width: number) =>
+      right ? x + w - off - width : x + off
+    switch (l.kind) {
+      case 'log':
+        rect(x, y + 3, w, 10, '#8a5a2b')
+        for (let k = 4; k < w - 6; k += 11) rect(x + k, y + 6, 6, 1, '#5d3a18')
+        rect(x + w - 3, y + 4, 3, 8, '#d9a86a')
+        break
+      case 'ear': // a giant ear of sweet corn, husk trailing behind
+        rect(x + 8, y + 3, w - 12, 10, '#f2c230')
+        rect(x + w - 4, y + 5, 3, 6, '#f2c230')
+        for (let k = 10; k < w - 5; k += 3)
+          for (let r = 4; r < 12; r += 3)
+            rect(x + k + (r % 2), y + r, 2, 2, '#ffe27a')
+        rect(x + 4, y + 4, 7, 8, '#8bbf4a')
+        rect(x, y + 2, 7, 3, '#a9d46a')
+        rect(x, y + 11, 7, 3, '#a9d46a')
+        rect(x + 8, y + 2, 9, 2, '#8bbf4a')
+        rect(x + 8, y + 12, 9, 2, '#8bbf4a')
+        break
+      case 'diver': {
+        // only their bubbles show while they're under
+        const st = diveState(i)
+        for (let k = 0; k < l.len; k++) {
+          const dx = x + k * T
+          const rise = Math.floor(clock * 8 + k * 3) % 7
+          rect(dx + 2, y + 6 - rise, 2, 2, '#e8f8ff')
+          if (st !== 'up')
+            rect(dx + 9, y + 8 - ((rise + 3) % 7), 2, 2, '#e8f8ff')
+          if (st === 'down') continue
+          if (st === 'warn') g.globalAlpha = 0.5 // sinking
+          const who = k % 2 ? DIVER_DUSTIN : DIVER_KAREN
+          // pale rim so the black gear shows up against the water
+          for (const [ox, oy] of [
+            [-1, 0],
+            [1, 0],
+            [0, -1],
+            [0, 1],
+          ])
+            silhouette(who, dx + ox, y + oy, '#8cc4f0')
+          sprite(who, dx, y)
+          g.globalAlpha = 1
+        }
+        break
+      }
+      case 'tractor':
+        rect(at(1, 8), y + 6, 8, 5, '#2f9e44')
+        rect(at(8, 7), y + 2, 7, 8, '#2f9e44')
+        rect(at(9, 5), y + 3, 5, 4, '#bfe6ff')
+        rect(at(3, 1), y + 2, 1, 4, '#333')
+        wheel(at(1, 5), y + 10, 5)
+        wheel(at(8, 8), y + 8, 8)
+        break
+      case 'wagon': // tractor pulling a load of shelled corn
+        rect(at(1, 8), y + 6, 8, 5, '#2f9e44')
+        rect(at(8, 7), y + 2, 7, 8, '#2f9e44')
+        rect(at(9, 5), y + 3, 5, 4, '#bfe6ff')
+        wheel(at(1, 5), y + 10, 5)
+        wheel(at(8, 8), y + 8, 8)
+        rect(at(16, 5), y + 10, 5, 1, '#999') // hitch
+        rect(at(23, 23), y + 3, 23, 3, '#f2c230')
+        rect(at(21, 27), y + 5, 27, 6, '#c92a2a')
+        wheel(at(23, 5), y + 10, 5)
+        wheel(at(40, 5), y + 10, 5)
+        break
+      case 'combine':
+        rect(at(0, 7), y + 6, 7, 8, '#f2c14e') // header reel
+        for (let k = 7; k < 14; k += 2) rect(at(0, 7), y + k, 7, 1, '#7a5a10')
+        rect(at(7, w - 9), y + 4, w - 9, 8, '#c92a2a')
+        rect(at(10, 9), y + 1, 9, 6, '#bfe6ff')
+        wheel(at(10, 8), y + 8, 8)
+        wheel(at(w - 11, 6), y + 10, 6)
+        break
+      case 'pickup':
+        rect(at(1, w - 2), y + 7, w - 2, 5, '#3b82f6')
+        rect(at(9, 9), y + 3, 9, 5, '#3b82f6')
+        rect(at(10, 4), y + 4, 4, 3, '#bfe6ff')
+        wheel(at(4, 5), y + 10, 5)
+        wheel(at(w - 9, 5), y + 10, 5)
+        break
+      case 'van': // the balloon chase van
+        rect(at(1, w - 2), y + 3, w - 2, 9, '#e9edf5')
+        rect(at(2, 5), y + 4, 5, 4, '#7fb6e8')
+        rect(x + 2, y + 9, w - 4, 1, '#e8590c')
+        rect(at(18, 1), y, 1, 3, '#aab') // antenna
+        wheel(at(4, 5), y + 10, 5)
+        wheel(at(w - 9, 5), y + 10, 5)
+        break
+    }
+  }
+
+  function cornRow(y: number) {
+    rect(0, y, W, T, '#5a4326') // soil
+    for (let x = 2; x < W; x += 8) {
+      const h = 11 + ((x * 5) % 4)
+      rect(x + 1, y + T - h, 2, h, '#4f8a2c') // stalk
+      rect(x - 2, y + 6, 3, 1, '#78b53c') // leaves
+      rect(x + 3, y + 9, 3, 1, '#78b53c')
+      rect(x + 3, y + 5, 2, 4, '#e0b02a') // ear
+      rect(x, y + T - h - 1, 4, 1, '#d8c77a') // tassel
+    }
+  }
+
+  function turbine(x: number, hub: number, size: number, phase: number) {
+    rect(x - 1, hub, 2, TOP - hub, '#eef2f8') // tower
+    for (let blade = 0; blade < 3; blade++) {
+      const a = clock * 1.6 + phase + (blade * Math.PI * 2) / 3
+      for (let r = 1; r <= size; r++)
+        rect(
+          x - 0.5 + Math.cos(a) * r,
+          hub - 0.5 + Math.sin(a) * r,
+          1,
+          1,
+          '#fff',
+        )
+    }
+    rect(x - 1, hub - 1, 2, 2, '#aab4c4')
+  }
+
+  function sky() {
+    rect(0, T, W, SKY, '#6fb4e8')
+    rect(0, TOP - 4, W, 4, '#6a9a3a') // distant fields
+    turbine(16, T + 13, 11, 0)
+    turbine(44, T + 18, 8, 1.3)
+    turbine(168, T + 17, 9, 2.1)
+    turbine(193, T + 12, 11, 0.7)
+    // the farm sign
+    rect(70, TOP - 9, 3, 9, '#6b4a2a')
+    rect(135, TOP - 9, 3, 9, '#6b4a2a')
+    rect(61, T + 4, 86, 22, '#8c2f24')
+    rect(63, T + 6, 82, 18, '#fff')
+    if (logo.complete && logo.naturalWidth)
+      g.drawImage(
+        logo,
+        65,
+        T + 15 - (39 * logo.naturalHeight) / logo.naturalWidth,
+        78,
+        (78 * logo.naturalHeight) / logo.naturalWidth,
+      )
+  }
+
+  function draw() {
+    rect(0, 0, W, canvas.height, '#02030a')
+    sky()
+    // kennel row: a red barn wall with four openings
+    rect(0, rowY(0), W, T, '#8c2f24')
+    SLOTS.forEach((c, i) => {
+      rect(c * T, rowY(0), T, T, '#241410')
+      if (filled[i]) {
+        const { rows, colors } = DANES[i]
+        // pale rim so dark coats show inside the kennel
+        for (const [ox, oy] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ])
+          silhouette(rows, c * T + ox, rowY(0) + oy, '#e8d8b0')
+        sprite(rows, c * T, rowY(0), colors)
+      } else if (i === bonus.slot && clock % 0.5 < 0.35)
+        text('CQ', c * T + 8, rowY(0) + 4, '#7fe3ff')
+    })
+    rect(0, rowY(1), W, 5 * T, '#17508f') // creek
+    for (let r = 1; r <= 5; r++)
+      for (let x = (r * 29) % 40; x < W; x += 40)
+        rect(x + Math.sin(clock + r) * 3, rowY(r) + 14, 8, 1, '#3b7fc4')
+    for (const row of [6, START_ROW]) cornRow(rowY(row))
+    rect(0, rowY(7), W, 5 * T, '#4a3b30') // dirt road
+    for (let r = 8; r <= 11; r++)
+      for (let x = 4; x < W; x += 24) rect(x, rowY(r), 10, 1, '#7d6a54')
+
+    for (const l of LANES) objects(l).forEach((x, i) => drawObject(l, x, i))
+
+    if (mode !== 'title' && mode !== 'won') {
+      let { x } = player
+      let y = rowY(player.row)
+      if (player.hop > 0) {
+        const p = 1 - player.hop / 0.1
+        x = player.fromX + (player.x - player.fromX) * p
+        y =
+          rowY(player.fromY + (player.row - player.fromY) * p) -
+          Math.sin(p * Math.PI) * 4
+      }
+      if (mode === 'dying') {
+        const splash = player.row < 6
+        const c = splash ? '#bfe6ff' : '#ffd34d'
+        const r = (1.2 - wait) * 9
+        for (let a = 0; a < 8; a++)
+          rect(
+            x + 7 + Math.cos((a * Math.PI) / 4) * r,
+            y + 7 + Math.sin((a * Math.PI) / 4) * r,
+            2,
+            2,
+            c,
+          )
+      } else {
+        const rows = player.back ? BACK : FRONT
+        for (const [ox, oy] of [
+          [-1, 0],
+          [1, 0],
+          [0, -1],
+          [0, 1],
+        ])
+          silhouette(rows, x + ox, y + oy)
+        sprite(rows, x, y)
+      }
+    }
+
+    // HUD
+    text(`SCORE ${score}`, 3, 4, '#fff', 'left')
+    text(`HI ${best}`, W - 3, 4, '#ffd34d', 'right')
+    const bottom = rowY(13) + 4
+    for (let i = 0; i < lives; i++) {
+      rect(4 + i * 9, bottom, 6, 3, PALETTE.y)
+      rect(5 + i * 9, bottom + 3, 4, 4, PALETTE.s)
+    }
+    text(`L${level}`, 44, bottom, '#cfd8ff')
+    const bar = Math.max(0, Math.round((time / TIME) * 120))
+    rect(W - 4 - bar, bottom + 1, bar, 6, time < 8 ? '#ff6b6b' : '#5cc85c')
+
+    const panel = (lines: string[]) => {
+      const h = lines.length * 14 + 12
+      const y = rowY(6) + 8 - h / 2
+      rect(8, y, W - 16, h, 'rgba(2,3,10,0.9)')
+      lines.forEach((s, i) =>
+        text(s, W / 2, y + 10 + i * 14, i ? '#fff' : '#ffd34d'),
+      )
+    }
+    if (mode === 'title') {
+      panel([
+        'LAUNCH DAY HOP',
+        'FILL THE KENNELS',
+        'CQ = BONUS',
+        '',
+        'PRESS START',
+      ])
+      sprite(FRONT, W / 2 - 24, rowY(9))
+      sprite(DOG, W / 2 + 8, rowY(9))
+    }
+    if (mode === 'paused') panel(['PAUSED'])
+    if (mode === 'over')
+      panel(['GAME OVER', `SCORE ${score}`, '', 'PRESS START'])
+    if (mode === 'won') panel([...WIN_MESSAGE, '', 'PRESS START'])
+  }
+
+  // --- input ------------------------------------------------------------
+  const KEYS: Record<string, [number, number]> = {
+    arrowup: [0, -1],
+    w: [0, -1],
+    arrowdown: [0, 1],
+    s: [0, 1],
+    arrowleft: [-1, 0],
+    a: [-1, 0],
+    arrowright: [1, 0],
+    d: [1, 0],
+    enter: [0, -1],
+    ' ': [0, -1],
+  }
+  const pauseButton = document.getElementById('pause')!
+  const soundButton = document.getElementById('sound')!
+  function togglePause() {
+    if (mode === 'play') mode = 'paused'
+    else if (mode === 'paused') mode = 'play'
+  }
+  function toggleSound() {
+    muted = !muted
+    soundButton.textContent = muted ? 'SOUND OFF' : 'SOUND ON'
+  }
+  pauseButton.addEventListener('click', () => {
+    togglePause()
+    pauseButton.blur()
+  })
+  soundButton.addEventListener('click', () => {
+    unlockAudio()
+    toggleSound()
+    soundButton.blur()
+  })
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return
+    const k = e.key.toLowerCase()
+    if (k === 'p') return togglePause()
+    if (k === 'm') return toggleSound()
+    const dir = KEYS[k]
+    if (!dir) return
+    // leave Enter/Space alone on focused links and buttons
+    if (
+      (k === 'enter' || k === ' ') &&
+      (e.target as HTMLElement).closest('a, button')
+    )
+      return
+    e.preventDefault()
+    if (e.repeat) return
+    // Enter and Space start or continue, but don't hop
+    if ((k === 'enter' || k === ' ') && (mode === 'play' || mode === 'dying'))
+      return
+    move(...dir)
+  })
+
+  let touch: { x: number; y: number; swiped: boolean } | undefined
+  canvas.addEventListener('pointerdown', e => {
+    touch = { x: e.clientX, y: e.clientY, swiped: false }
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove', e => {
+    if (!touch || touch.swiped || mode !== 'play') return
+    const dx = e.clientX - touch.x
+    const dy = e.clientY - touch.y
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return
+    touch.swiped = true
+    if (Math.abs(dx) > Math.abs(dy)) move(Math.sign(dx), 0)
+    else move(0, Math.sign(dy))
+  })
+  canvas.addEventListener('pointerup', () => {
+    unlockAudio() // phones only allow sound to start when a finger lifts
+    if (!touch) return
+    const { swiped } = touch
+    touch = undefined
+    if (swiped) return
+    if (mode === 'paused') return togglePause()
+    move(0, -1)
+  })
+  canvas.addEventListener('pointercancel', () => (touch = undefined))
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && mode === 'play') mode = 'paused'
+  })
+
+  let last = performance.now()
+  function frame(now: number) {
+    update(Math.min(0.05, (now - last) / 1000))
+    last = now
+    draw()
+    pauseButton.textContent = mode === 'paused' ? 'RESUME' : 'PAUSE'
+    requestAnimationFrame(frame)
+  }
+  requestAnimationFrame(frame)
+</script>

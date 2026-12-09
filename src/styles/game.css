@@ -1,0 +1,98 @@
+/* shared by the little games: /hop and /cave */
+/* cover the site's default textured background */
+body.hop-page {
+  margin: 0;
+  max-width: none;
+  padding: 0;
+  background: #02030a;
+}
+.hop {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 0.5rem 2rem;
+  background: #02030a;
+  color: #cfd8ff;
+  font-family: 'Press Start 2P', ui-monospace, monospace;
+  text-align: center;
+}
+.hop h1 {
+  margin: 0;
+  font-size: clamp(0.9rem, 3vw, 1.4rem);
+  font-weight: 400;
+  color: #ffd34d;
+}
+.hop p {
+  margin: 0;
+  font-size: 0.55rem;
+  line-height: 1.8;
+}
+.hop canvas {
+  /* as large as fits, keeping the 13:17 board */
+  width: min(96vw, 624px, calc((100dvh - 15rem) * 208 / 272));
+  min-width: 240px;
+  aspect-ratio: 208 / 272;
+  border: 2px solid #3a4580;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.buttons {
+  display: flex;
+  gap: 0.75rem;
+}
+.hop button {
+  min-height: 44px; /* comfortable thumb target */
+  padding: 0 0.9rem;
+  font: inherit;
+  font-size: 0.6rem;
+  color: #cfd8ff;
+  background: #131a3a;
+  border: 2px solid #3a4580;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.swipes {
+  display: none;
+}
+@media (pointer: coarse) {
+  .keys {
+    display: none;
+  }
+  .swipes {
+    display: block;
+  }
+}
+/* phone held sideways: all board, buttons alongside */
+@media (orientation: landscape) and (max-height: 500px) {
+  body.hop-page:has(canvas) .site-nav {
+    display: none;
+  }
+  .hop:has(canvas) {
+    min-height: 100dvh;
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+  }
+  .hop:has(canvas) h1,
+  .hop:has(canvas) p,
+  .hop:has(canvas) a {
+    display: none !important;
+  }
+  .hop:has(canvas) canvas {
+    width: calc((100dvh - 8px) * 208 / 272);
+    min-width: 0;
+  }
+  .hop:has(canvas) .buttons {
+    flex-direction: column;
+  }
+}
+
+.hop a {
+  font-size: 0.55rem;
+  color: #7fe3ff;
+}

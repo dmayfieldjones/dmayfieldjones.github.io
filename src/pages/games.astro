@@ -1,0 +1,74 @@
+---
+import '@fontsource/press-start-2p'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import '../styles/game.css'
+
+const games = [
+  {
+    href: '/hop',
+    title: 'LAUNCH DAY HOP',
+    blurb: 'Cross the road, ride the creek and get all four Danes home.',
+  },
+  {
+    href: '/cave',
+    title: 'CAVE DIVE',
+    blurb:
+      'Lay line, find what’s down there and make it out with air to spare.',
+  },
+]
+---
+
+<BaseLayout
+  title="Games | Mayfield Jones"
+  description="Little retro games: a farm crossing and a cave dive."
+  bare
+  bodyClass="hop-page"
+>
+  <main class="hop">
+    <h1>GAMES</h1>
+    <ul>
+      {
+        games.map(game => (
+          <li>
+            <a href={game.href}>
+              <strong>▶ {game.title}</strong>
+              <span>{game.blurb}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </main>
+</BaseLayout>
+
+<style>
+  ul {
+    width: min(100%, 32rem);
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 1rem;
+  }
+  li a {
+    display: grid;
+    gap: 0.8rem;
+    padding: 1.25rem 1rem;
+    background: #131a3a;
+    border: 2px solid #3a4580;
+    text-decoration: none;
+    line-height: 1.8;
+  }
+  li a:hover,
+  li a:focus-visible {
+    border-color: #ffd34d;
+  }
+  strong {
+    font-weight: 400;
+    font-size: 0.8rem;
+    color: #ffd34d;
+  }
+  span {
+    color: #cfd8ff;
+  }
+</style>
