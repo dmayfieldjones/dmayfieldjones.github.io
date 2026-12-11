@@ -14,6 +14,8 @@ export interface Game {
   action?: () => void
   /** Tap or click, in game pixels */
   tap?: (x: number, y: number) => void
+  /** A finger or mouse is down at this game-pixel x; null once it lifts */
+  aim?: (x: number | null) => void
   update: (dt: number) => void
   draw: () => void
   /** Is there something running that Pause should stop? */
@@ -126,6 +128,32 @@ export function highScore(key: string) {
   }
 }
 
+const KEYS: Record<string, [number, number]> = {
+  arrowup: [0, -1],
+  w: [0, -1],
+  arrowdown: [0, 1],
+  s: [0, 1],
+  arrowleft: [-1, 0],
+  a: [-1, 0],
+  arrowright: [1, 0],
+  d: [1, 0],
+}
+
+/** Movement keys currently held down. */
+const held = new Set<string>()
+
+/** Which way a player is holding right now, for games that move continuously. */
+export function steering(player: number) {
+  let dx = 0
+  let dy = 0
+  for (const k of held) {
+    if (keyPlayer(k) !== player) continue
+    dx += KEYS[k][0]
+    dy += KEYS[k][1]
+  }
+  return { dx: Math.sign(dx), dy: Math.sign(dy) }
+}
+
 export function run(game: Game) {
   g = canvas().getContext('2d')!
   g.scale(3, 3)
@@ -155,16 +183,6 @@ export function run(game: Game) {
     soundButton.blur()
   })
 
-  const KEYS: Record<string, [number, number]> = {
-    arrowup: [0, -1],
-    w: [0, -1],
-    arrowdown: [0, 1],
-    s: [0, 1],
-    arrowleft: [-1, 0],
-    a: [-1, 0],
-    arrowright: [1, 0],
-    d: [1, 0],
-  }
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
     const k = e.key.toLowerCase()
@@ -174,6 +192,7 @@ export function run(game: Game) {
     if (act && (e.target as HTMLElement).closest('a, button')) return
     if (!act && !KEYS[k]) return
     e.preventDefault()
+    if (KEYS[k]) held.add(k)
     if (e.repeat) return
     unlockAudio()
     if (paused) return togglePause()
@@ -181,14 +200,23 @@ export function run(game: Game) {
     else game.direction?.(...KEYS[k], keyPlayer(k))
   })
 
+  addEventListener('keyup', e => held.delete(e.key.toLowerCase()))
+  addEventListener('blur', () => held.clear())
+
   let touch: { x: number; y: number; swiped: boolean } | undefined
   const c = canvas()
+  const gameX = (e: PointerEvent) => {
+    const box = c.getBoundingClientRect()
+    return ((e.clientX - box.left) / box.width) * W
+  }
   c.addEventListener('pointerdown', e => {
     touch = { x: e.clientX, y: e.clientY, swiped: false }
+    game.aim?.(gameX(e))
     c.setPointerCapture(e.pointerId)
   })
   c.addEventListener('pointermove', e => {
     if (!touch || paused) return
+    game.aim?.(gameX(e))
     const dx = e.clientX - touch.x
     const dy = e.clientY - touch.y
     if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) return
@@ -199,6 +227,7 @@ export function run(game: Game) {
   })
   c.addEventListener('pointerup', e => {
     unlockAudio()
+    game.aim?.(null)
     if (!touch) return
     const { swiped } = touch
     touch = undefined
@@ -210,8 +239,12 @@ export function run(game: Game) {
       ((e.clientY - box.top) / box.height) * H,
     )
   })
-  c.addEventListener('pointercancel', () => (touch = undefined))
+  c.addEventListener('pointercancel', () => {
+    touch = undefined
+    game.aim?.(null)
+  })
   document.addEventListener('visibilitychange', () => {
+    if (document.hidden) held.clear()
     if (document.hidden && !paused) togglePause()
   })
 

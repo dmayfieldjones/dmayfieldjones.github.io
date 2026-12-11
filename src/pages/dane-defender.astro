@@ -1,0 +1,626 @@
+---
+import GameShell from '../components/GameShell.astro'
+---
+
+<GameShell
+  title="Dane Defender"
+  description="A little retro game: Great Danes bark tennis balls to save the corn from raiding critters."
+  keys="Left/right to move, hold up (or space) to bark"
+  swipes="Drag to move; your Dane barks while your finger is down"
+  goal="Crows, raccoons, squirrels and rabbits are marching on the corn! Bark tennis balls at them, hide behind the hay bales and dodge the acorns. Catch the deer for bonus points."
+/>
+
+<script>
+  import {
+    run,
+    rect,
+    text,
+    sprite,
+    panel,
+    jingle,
+    beep,
+    bark,
+    highScore,
+    steering,
+    W,
+  } from '../lib/arcade'
+  import { DANES } from '../lib/farmSprites'
+  import { roster, NAMES, COLORS } from '../lib/players'
+  import {
+    newField,
+    tick,
+    fire,
+    move,
+    glide,
+    total,
+    critterX,
+    critterY,
+    BALE_X,
+    BALE_Y,
+    BALE_ROWS,
+    CELL,
+    PLAYER_Y,
+    FLOOR_Y,
+    type Field,
+    type Event,
+    type Kind,
+  } from '../lib/daneDefender'
+
+  const score = highScore('dane-defender-best')
+  let field: Field = newField()
+  let mode: 'title' | 'play' | 'over' = 'title'
+  let clock = 0
+  let overAt = 0
+  let aimX: number | null = null
+  let note = { text: '', color: '#ffd34d', time: 0 }
+
+  interface Spark {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    life: number
+    color: string
+  }
+  interface Popup {
+    x: number
+    y: number
+    text: string
+    color: string
+    life: number
+  }
+  let sparks: Spark[] = []
+  let popups: Popup[] = []
+  const burst = (x: number, y: number, colors: string[], n = 10) => {
+    for (let i = 0; i < n; i++)
+      sparks.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 70,
+        vy: (Math.random() - 0.8) * 50,
+        life: 0.35 + Math.random() * 0.35,
+        color: colors[i % colors.length],
+      })
+  }
+
+  function start() {
+    field = newField(roster().length)
+    sparks = []
+    popups = []
+    mode = 'play'
+    note = { text: 'WAVE 1', color: '#ffd34d', time: 1.6 }
+    jingle([392, 523, 659])
+  }
+  const ready = () => {
+    if (mode === 'title' || (mode === 'over' && clock - overAt > 1)) start()
+  }
+
+  const SPLASH: Record<Kind, string[]> = {
+    crow: ['#2a2a3c', '#ffd34d', '#fff'],
+    raccoon: ['#8d93a6', '#1b1b28', '#fff'],
+    squirrel: ['#d8742a', '#f3e2c0', '#9a4a1a'],
+    rabbit: ['#f0f0f0', '#ffb0c4', '#fff'],
+  }
+
+  function react(e: Event) {
+    const names = roster()
+    switch (e.type) {
+      case 'fire':
+        beep(210, 0, 0.06, 'sawtooth')
+        beep(300, 0.04, 0.05, 'sawtooth')
+        break
+      case 'hit': {
+        beep(660, 0, 0.05)
+        beep(880, 0.05, 0.06)
+        burst(e.x, e.y, [...SPLASH[e.kind], '#d8f23a'])
+        popups.push({
+          x: e.x,
+          y: e.y,
+          text: `${e.points}`,
+          color: names.length > 1 ? COLORS[names[e.player]] : '#fff',
+          life: 0.8,
+        })
+        break
+      }
+      case 'deer':
+        jingle([523, 659, 784, 1047])
+        burst(e.x, 27, ['#ffd34d', '#fff', '#7dff8a'], 16)
+        popups.push({
+          x: e.x,
+          y: 26,
+          text: `${e.points}`,
+          color: '#ffd34d',
+          life: 1.2,
+        })
+        break
+      case 'hurt': {
+        bark()
+        jingle([330, 262, 196])
+        const p = field.players[e.player]
+        burst(p.x + 8, PLAYER_Y + 8, ['#c98a4b', '#fff', '#ff6b6b'], 14)
+        note = { text: 'OUCH!', color: '#ff6b6b', time: 1 }
+        break
+      }
+      case 'overrun':
+        jingle([330, 262, 196, 147])
+        note = { text: 'THEY GOT IN!', color: '#ff6b6b', time: 1.6 }
+        break
+      case 'wave':
+        jingle([523, 659, 784, 1047])
+        note = { text: `WAVE ${e.wave}`, color: '#7dff8a', time: 2 }
+        break
+      case 'life':
+        jingle([784, 988, 1175, 1568])
+        note = { text: 'EXTRA LIFE!', color: '#ff8ac6', time: 1.6 }
+        break
+      case 'over':
+        mode = 'over'
+        overAt = clock
+        break
+    }
+  }
+
+  // ---- pixel art -----------------------------------------------------------
+  // Critters are drawn symmetric: each row is the left half, mirrored.
+  const mirror = (half: string[]) =>
+    half.map(r => r + [...r].reverse().join(''))
+  const CRITTER_COLORS: Record<string, string> = {
+    b: '#23233a', // crow feathers
+    B: '#3b3b5c',
+    y: '#ffd34d', // beak
+    w: '#f4f4f4',
+    k: '#0c0c18',
+    g: '#9aa0b4', // raccoon
+    G: '#5d6279',
+    m: '#1b1b28', // mask
+    o: '#e08a3a', // squirrel
+    O: '#9a4a1a',
+    c: '#f6e6c4',
+    p: '#ff8aa0',
+    r: '#ff4d4d',
+  }
+  const FRAMES: Record<Kind, [string[], string[]]> = {
+    crow: [
+      mirror([
+        '...bb.',
+        '..bbbb',
+        '.bbbBb',
+        'bbwkbb',
+        'bbbbyy',
+        'bBbbbb',
+        'b.bbbb',
+        '..bb.b',
+        '.b..b.',
+      ]),
+      mirror([
+        '...bb.',
+        '..bbbb',
+        '.bbbBb',
+        'bbwkbb',
+        'bbbbyy',
+        '.BbbbB',
+        'bbbbbb',
+        'b.bb..',
+        '..b.b.',
+      ]),
+    ],
+    raccoon: [
+      mirror([
+        '.GG.GG',
+        '.GggGg',
+        '.Ggggg',
+        '.mmmmg',
+        '.mwkmg',
+        '.gggpp',
+        '..gGgg',
+        '.gggGg',
+        '.gg..g',
+      ]),
+      mirror([
+        '.GG.GG',
+        '.GggGg',
+        '.Ggggg',
+        '.mmmmg',
+        '.mwkmg',
+        '.gggpp',
+        '.gGGgg',
+        '.ggGgg',
+        '..gg.g',
+      ]),
+    ],
+    squirrel: [
+      mirror([
+        '..OO..',
+        '.OooO.',
+        '.Ooooo',
+        '.owkoo',
+        '.ooopp',
+        '..ooww',
+        '..occc',
+        '.Occcc',
+        '.OO..O',
+      ]),
+      mirror([
+        '..OO..',
+        '.OooO.',
+        '.Ooooo',
+        '.owkoo',
+        '.ooopp',
+        '..ooww',
+        '..occc',
+        '.Occcc',
+        '..OO.O',
+      ]),
+    ],
+    rabbit: [
+      mirror([
+        '.ww...',
+        '.wpw..',
+        '.wpw..',
+        '.wwwww',
+        '.wkwww',
+        '.wwwpp',
+        '..wwww',
+        '.wwwww',
+        '.ww..w',
+      ]),
+      mirror([
+        '..ww..',
+        '.wpw..',
+        '.wpw..',
+        '.wwwww',
+        '.wkwww',
+        '.wwwpp',
+        '..wwww',
+        '.wwwww',
+        '..w.ww',
+      ]),
+    ],
+  }
+
+  const DEER = [
+    '..........a..a',
+    '...........aa.',
+    '.........nnnn.',
+    '.........nknnN',
+    '.nnnnnnnnnnn..',
+    'wnnnnnnnnnn...',
+    '.nnnnnnnnnN...',
+    '.nn.nn.nn.nn..',
+    '.N..N..N..N...',
+  ]
+  const DEER_COLORS: Record<string, string> = {
+    a: '#e8d8b0',
+    n: '#b57c43',
+    N: '#7a4a2a',
+    k: '#0c0c18',
+    w: '#ffffff',
+  }
+  const flip = (rows: string[]) => rows.map(r => [...r].reverse().join(''))
+
+  // ---- scenery -------------------------------------------------------------
+  const SKY = [
+    '#050818',
+    '#080c26',
+    '#0c1232',
+    '#131a44',
+    '#1c2156',
+    '#2b2766',
+    '#44316f',
+    '#6a3d75',
+  ]
+  function sky() {
+    const h = 232 / SKY.length
+    SKY.forEach((c, i) => rect(0, Math.floor(i * h), W, Math.ceil(h) + 1, c))
+    for (let i = 0; i < 44; i++) {
+      const x = (i * i * 17 + i * 71 + 11) % W
+      const y = 21 + ((i * i * 29 + i * 43) % 160)
+      const twinkle = (clock * 1.5 + i * 0.7) % 3 < 0.25
+      rect(x, y, 1, 1, twinkle ? '#8a92c8' : i % 5 ? '#c9d0ff' : '#fff')
+      if (i % 9 === 0 && !twinkle) {
+        rect(x - 1, y, 3, 1, '#6a73b0')
+        rect(x, y - 1, 1, 3, '#6a73b0')
+      }
+    }
+    // the moon
+    const cx = 172
+    const cy = 44
+    for (let dy = -10; dy <= 10; dy++) {
+      const half = Math.floor(Math.sqrt(100 - dy * dy))
+      rect(cx - half, cy + dy, half * 2, 1, '#f4efd2')
+    }
+    rect(cx - 5, cy - 4, 3, 3, '#dcd5b0')
+    rect(cx + 3, cy + 2, 4, 3, '#dcd5b0')
+    rect(cx - 2, cy + 6, 2, 2, '#dcd5b0')
+    rect(cx - 12, cy - 12, 24, 1, 'rgba(244,239,210,0.05)')
+  }
+
+  function hills() {
+    for (let x = 0; x < W; x += 2) {
+      const far = 196 + 8 * Math.sin(x * 0.035 + 1) + 4 * Math.sin(x * 0.11)
+      rect(x, far, 2, FLOOR_Y - far, '#1b1d4a')
+      const near = 212 + 6 * Math.sin(x * 0.05 + 3) + 3 * Math.sin(x * 0.17)
+      rect(x, near, 2, FLOOR_Y - near, '#142640')
+    }
+  }
+
+  function farm() {
+    // barn
+    const bx = 170
+    const by = 206
+    rect(bx, by + 6, 34, 28, '#4a1f2e')
+    rect(bx - 2, by + 4, 38, 3, '#2e1520')
+    for (let i = 0; i < 8; i++)
+      rect(bx + 2 + i * 2, by - 2 + i, 30 - i * 4, 1, '#2e1520')
+    rect(bx + 4, by + 4, 26, 2, '#2e1520')
+    rect(bx + 11, by + 16, 12, 18, '#35151f')
+    rect(bx + 11, by + 16, 12, 1, '#c9c3d6')
+    rect(bx + 11, by + 16, 1, 18, '#c9c3d6')
+    rect(bx + 22, by + 16, 1, 18, '#c9c3d6')
+    for (let i = 0; i < 12; i++) {
+      rect(bx + 11 + i, by + 16 + Math.floor(i * 1.5), 1, 1, '#c9c3d6')
+      rect(bx + 22 - i, by + 16 + Math.floor(i * 1.5), 1, 1, '#c9c3d6')
+    }
+    rect(bx + 14, by + 8, 6, 5, '#ffd34d')
+    rect(bx + 16, by + 8, 1, 5, '#b8892a')
+    // silo
+    rect(bx - 12, by + 4, 9, 30, '#3a3f66')
+    rect(bx - 12, by + 4, 2, 30, '#4b5180')
+    rect(bx - 13, by + 2, 11, 3, '#2a2e4e')
+    // windmill
+    const wx = 18
+    const wy = 188
+    for (let i = 0; i < 34; i++) {
+      rect(wx - 3 + Math.floor(i / 7), wy + i, 1, 1, '#2d3050')
+      rect(wx + 3 - Math.floor(i / 7), wy + i, 1, 1, '#2d3050')
+      if (i % 6 === 0)
+        rect(
+          wx - 3 + Math.floor(i / 7),
+          wy + i,
+          7 - 2 * Math.floor(i / 7),
+          1,
+          '#2d3050',
+        )
+    }
+    for (let a = 0; a < 4; a++) {
+      const ang = clock * 0.8 + (a * Math.PI) / 2
+      for (let r = 2; r < 14; r++)
+        rect(wx + Math.cos(ang) * r, wy + Math.sin(ang) * r, 2, 2, '#c7ccf0')
+    }
+    rect(wx - 1, wy - 1, 3, 3, '#e8ecff')
+    // fence
+    for (let x = 4; x < W; x += 12) {
+      rect(x, 222, 2, 12, '#34304f')
+      rect(x - 1, 222, 4, 1, '#4a4570')
+    }
+    rect(0, 225, W, 1, '#34304f')
+    rect(0, 230, W, 1, '#34304f')
+  }
+
+  function ground() {
+    rect(0, FLOOR_Y - 2, W, 252 - FLOOR_Y + 2, '#1f4026')
+    rect(0, FLOOR_Y - 2, W, 2, '#2f6b3a')
+    for (let x = 1; x < W; x += 5) {
+      const y = FLOOR_Y + ((x * 7) % 11)
+      rect(x, y, 1, 2, '#3f8a49')
+      rect(x + 2, y + 2, 1, 2, '#2c5e33')
+    }
+    // corn rows in the foreground
+    for (let x = 4; x < W; x += 9) {
+      const sway = Math.round(Math.sin(clock * 1.5 + x) * 0.6)
+      rect(x + sway, 242, 1, 10, '#4f8a2c')
+      rect(x - 2 + sway, 245, 2, 1, '#78b53c')
+      rect(x + 1 + sway, 247, 2, 1, '#78b53c')
+      rect(x - 1 + sway, 240, 3, 3, '#e0b02a')
+      rect(x + sway, 239, 1, 1, '#f3d65a')
+    }
+  }
+
+  function bales() {
+    BALE_X.forEach((bx, b) =>
+      field.bales[b].forEach((row, r) =>
+        row.forEach((on, c) => {
+          if (!on) return
+          const x = bx + c * CELL
+          const y = BALE_Y + r * CELL
+          const band = r === 2 || c === 4 || c === 9 // twine
+          rect(
+            x,
+            y,
+            CELL,
+            CELL,
+            band ? '#8a5a2b' : (c + r) % 2 ? '#e8b836' : '#f0c94a',
+          )
+          if (r === 0 || !row[c]) rect(x, y, CELL, 1, '#f8e08a')
+          if (r === BALE_ROWS - 1) rect(x, y + 1, CELL, 1, '#a87a1c')
+        }),
+      ),
+    )
+  }
+
+  function ball(x: number, y: number) {
+    rect(x + 1, y + 3, 1, 3, 'rgba(216,242,58,0.35)')
+    rect(x, y, 3, 3, '#d8f23a')
+    rect(x + 1, y, 1, 1, '#fff')
+    rect(x, y + 1, 3, 1, '#a8c020')
+  }
+  function acorn(x: number, y: number) {
+    rect(x, y, 3, 2, '#7a4a2a')
+    rect(x, y + 2, 3, 2, '#d8a050')
+    rect(x + 1, y + 4, 1, 1, '#9a6a30')
+    rect(x + 1, y - 1, 1, 1, '#5a3a1a')
+  }
+  function heart(x: number, y: number, c: string) {
+    const HEART = [
+      '.XX.XX.',
+      'XXXXXXX',
+      'XXXXXXX',
+      '.XXXXX.',
+      '..XXX..',
+      '...X...',
+    ]
+    HEART.forEach((row, j) =>
+      [...row].forEach((ch, i) => ch === 'X' && rect(x + i, y + j, 1, 1, c)),
+    )
+  }
+
+  run({
+    busy: () => mode === 'play',
+    restart: () => {
+      mode = 'title'
+      field = newField(roster().length)
+      sparks = []
+      popups = []
+    },
+    action() {
+      if (mode === 'play') for (const e of fire(field, 0)) react(e)
+      else ready()
+    },
+    tap: ready,
+    aim: x => (aimX = x),
+    direction(_dx, dy, player) {
+      if (mode !== 'play') return ready()
+      if (dy < 0) for (const e of fire(field, player)) react(e)
+    },
+    update(dt) {
+      clock += dt
+      note.time -= dt
+      sparks = sparks.filter(s => (s.life -= dt) > 0)
+      for (const s of sparks) {
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+        s.vy += 120 * dt
+      }
+      popups = popups.filter(p => (p.life -= dt) > 0)
+      for (const p of popups) p.y -= 14 * dt
+      if (mode !== 'play') return
+      field.players.forEach((_, i) => {
+        const { dx, dy } = steering(i)
+        if (i === 0 && aimX !== null) {
+          glide(field, 0, aimX, dt)
+          for (const e of fire(field, 0)) react(e)
+        } else move(field, i, dx, dt)
+        if (dy < 0) for (const e of fire(field, i)) react(e)
+      })
+      for (const e of tick(field, dt)) react(e)
+      score.offer(total(field))
+    },
+    draw() {
+      const names = roster()
+      const two = field.players.length > 1
+      sky()
+      hills()
+      farm()
+
+      // the deer
+      if (field.deer) {
+        const rows = field.deer.dir > 0 ? DEER : flip(DEER)
+        sprite(
+          rows,
+          field.deer.x,
+          22 + (Math.floor(clock * 8) % 2),
+          DEER_COLORS,
+        )
+      }
+
+      // critters
+      const frame = Math.floor(clock * 2) % 2
+      for (const c of field.critters) {
+        if (!c.alive) continue
+        sprite(
+          FRAMES[c.kind][frame],
+          critterX(field, c),
+          critterY(field, c),
+          CRITTER_COLORS,
+        )
+      }
+      bales()
+      for (const a of field.acorns) acorn(a.x, a.y)
+      for (const b of field.balls) ball(b.x, b.y)
+
+      // the Danes
+      field.players.forEach((p, i) => {
+        if (p.respawn > 0 && Math.floor(clock * 12) % 2) return
+        const dane = DANES[i ? 1 : 0]
+        rect(p.x + 2, PLAYER_Y + 16, 12, 2, 'rgba(0,0,0,0.4)')
+        sprite(
+          dane.rows,
+          p.x,
+          PLAYER_Y,
+          dane.colors,
+          two ? COLORS[names[i]] : '#02030a',
+        )
+      })
+      ground()
+
+      for (const s of sparks) rect(s.x, s.y, 2, 2, s.color)
+      for (const p of popups) text(p.text, p.x, p.y, p.color)
+
+      // header and footer bars
+      rect(0, 0, W, 18, '#0a0e26')
+      rect(0, 18, W, 1, '#3a4580')
+      if (two) {
+        text(`KAREN ${field.players[0].score}`, 3, 5, COLORS.karen, 'left')
+        text(
+          `DUSTIN ${field.players[1].score}`,
+          W - 3,
+          5,
+          COLORS.dustin,
+          'right',
+        )
+      } else {
+        text(`${field.players[0].score}`, 3, 5, '#fff', 'left')
+        text(`HI ${score.best}`, W - 3, 5, '#ffd34d', 'right')
+      }
+      rect(0, 252, W, 20, '#0a0e26')
+      rect(0, 252, W, 1, '#3a4580')
+      for (let i = 0; i < field.lives; i++) heart(4 + i * 9, 256, '#ff5a5a')
+      text(`WAVE ${field.wave}`, W - 3, 255, '#cfd8ff', 'right')
+      text('◀▶ MOVE  ▲ BARK', W / 2, 263, '#8a94c8')
+
+      if (mode === 'play' && (note.time > 0 || field.rest > 0))
+        panel([[note.text || `WAVE ${field.wave}`, note.color]], 130)
+      if (mode === 'title')
+        panel(
+          [
+            ['DANE', '#ffd34d'],
+            ['DEFENDER', '#ffd34d'],
+            [''],
+            ['SAVE THE CORN!'],
+            ['◀▶ MOVE'],
+            ['▲ BARK BALLS'],
+            [''],
+            ...(two
+              ? ([
+                  ['KAREN: WASD', COLORS.karen],
+                  ['DUSTIN: ARROWS', COLORS.dustin],
+                ] as [string, string][])
+              : []),
+            ['PRESS START', '#ffd34d'],
+          ],
+          150,
+        )
+      if (mode === 'over')
+        panel(
+          [
+            ['GAME OVER', '#ff6b6b'],
+            ...(two
+              ? ([
+                  [`TEAM ${total(field)}`],
+                  ...field.players.map((p, i) => [
+                    `${NAMES[names[i]]} ${p.score}`,
+                    COLORS[names[i]],
+                  ]),
+                ] as [string, string?][])
+              : ([
+                  [`SCORE ${field.players[0].score}`],
+                  [`WAVE ${field.wave}`],
+                ] as [string, string?][])),
+            [''],
+            ['PRESS START', '#ffd34d'],
+          ],
+          140,
+        )
+    },
+  })
+</script>
