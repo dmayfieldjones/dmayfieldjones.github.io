@@ -1,0 +1,383 @@
+---
+import GameShell from '../components/GameShell.astro'
+---
+
+<GameShell
+  title="Dane Dish Dash"
+  description="A little retro game: keep the hungry Great Danes fed with food and water."
+  keys="Up/down picks a kennel, left slides food, right slides water"
+  swipes="Swipe up or down to change kennel, left for food, right for water"
+  goal="Hungry Danes trot toward you. Slide each one the dish it asks for, then catch the empty bowl before it spills. Don’t let a Dane reach the feed station!"
+/>
+
+<script>
+  import {
+    run,
+    rect,
+    text,
+    sprite,
+    panel,
+    jingle,
+    beep,
+    bark,
+    highScore,
+    W,
+  } from '../lib/arcade'
+  import { PALETTE, DANES, person } from '../lib/farmSprites'
+  import { roster, NAMES, COLORS } from '../lib/players'
+  import {
+    LANES,
+    LEFT,
+    STAND,
+    REACH,
+    newShift,
+    moveLane,
+    toss,
+    tick,
+    type Shift,
+    type Dish,
+    type Event,
+  } from '../lib/dishDash'
+
+  const TOP = 20
+  const LH = 52
+  const score = highScore('dane-dish-dash-best')
+  let shift: Shift = newShift()
+  let mode: 'title' | 'play' | 'over' = 'title'
+  let clock = 0
+  let note = { text: '', color: '#ffd34d', time: 0 }
+  let overAt = 0
+  interface Spark {
+    x: number
+    y: number
+    vx: number
+    vy: number
+    life: number
+    color: string
+  }
+  let sparks: Spark[] = []
+  const burst = (x: number, y: number, colors: string[], n = 8, up = 30) => {
+    for (let i = 0; i < n; i++)
+      sparks.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 50,
+        vy: -Math.random() * up,
+        life: 0.4 + Math.random() * 0.3,
+        color: colors[i % colors.length],
+      })
+  }
+  const laneY = (lane: number) => TOP + lane * LH
+
+  function start() {
+    shift = newShift(roster().length)
+    mode = 'play'
+    note = { text: 'DINNER TIME!', color: '#ffd34d', time: 1.8 }
+    jingle([392, 523, 659])
+  }
+  const ready = () => {
+    if (mode === 'title' || (mode === 'over' && clock - overAt > 1)) start()
+  }
+
+  const total = () => shift.players.reduce((n, p) => n + p.score, 0)
+
+  function react(e: Event) {
+    switch (e.type) {
+      case 'toss':
+        beep(330, 0, 0.05)
+        break
+      case 'serve':
+        beep(784, 0, 0.07)
+        burst(e.x + 8, laneY(e.lane) + 16, ['#ffd34d', '#fff', '#ff6bb0'])
+        break
+      case 'full':
+        burst(e.x + 8, laneY(e.lane) + 10, ['#7dff8a', '#ffd34d'], 12, 45)
+        bark()
+        jingle([523, 659, 784])
+        break
+      case 'refuse':
+        burst(e.x + 14, laneY(e.lane) + 20, ['#ffb36b'], 4, 20)
+        beep(150, 0, 0.12, 'sawtooth')
+        note = { text: 'WRONG DISH!', color: '#ffb36b', time: 1 }
+        break
+      case 'catch':
+        beep(988, 0, 0.05)
+        break
+      case 'spill':
+        burst(e.x, laneY(e.lane) + 28, ['#aab4c4', '#4fb4ff', '#8a5a2b'], 10)
+        jingle([262, 196])
+        note = { text: 'SPILLED!', color: '#ff6b6b', time: 1.2 }
+        break
+      case 'raid':
+        burst(STAND - 10, laneY(e.lane) + 20, ['#ff6b6b', '#ffd34d'], 10)
+        bark()
+        jingle([330, 262, 196])
+        note = { text: 'A DANE GOT IN!', color: '#ff6b6b', time: 1.5 }
+        break
+      case 'level':
+        jingle([523, 659, 784, 1047])
+        note = {
+          text: `SHIFT ${e.level}`,
+          color: '#7dff8a',
+          time: 2,
+        }
+        break
+      case 'over':
+        mode = 'over'
+        overAt = clock
+        break
+    }
+  }
+
+  function results(): [string, string?][] {
+    const names = roster()
+    if (shift.players.length === 1)
+      return [
+        ['GAME OVER', '#ff6b6b'],
+        [`SCORE ${shift.players[0].score}`],
+        [`SHIFT ${shift.level}`],
+        [`${shift.players[0].served} DISHES SERVED`],
+      ]
+    return [
+      ['SHIFT OVER', '#7dff8a'],
+      [`TEAM ${total()}`],
+      ...shift.players.map((p, i): [string, string] => [
+        `${NAMES[names[i]]} ${p.score}`,
+        COLORS[names[i]],
+      ]),
+    ]
+  }
+
+  // pixel art
+  const HEART = [
+    '.XX.XX.',
+    'XXXXXXX',
+    'XXXXXXX',
+    '.XXXXX.',
+    '..XXX..',
+    '...X...',
+  ]
+  function heart(x: number, y: number, c: string) {
+    HEART.forEach((row, j) =>
+      [...row].forEach((ch, i) => ch === 'X' && rect(x + i, y + j, 1, 1, c)),
+    )
+  }
+
+  function bowl(x: number, y: number, dish: Dish | null) {
+    rect(x + 1, y + 7, 7, 1, 'rgba(0,0,0,0.3)') // shadow
+    const rim = dish === 'water' ? '#d5dde8' : '#e0503f'
+    const body = dish === 'water' ? '#8d98aa' : '#a8301f'
+    rect(x, y + 3, 9, 1, rim)
+    rect(x + 1, y + 4, 7, 2, body)
+    rect(x + 2, y + 6, 5, 1, body)
+    if (dish === 'food') {
+      rect(x + 1, y + 2, 7, 1, '#8a5a2b')
+      rect(x + 2, y + 1, 5, 1, '#a9743a')
+      rect(x + 3, y, 3, 1, '#8a5a2b')
+      rect(x + 4, y + 1, 1, 1, '#d9a35a')
+    } else if (dish === 'water') {
+      rect(x + 1, y + 2, 7, 1, '#4fb4ff')
+      rect(x + 2, y + 2, 2, 1, '#bfe6ff')
+    } else {
+      rect(x + 1, y + 2, 7, 1, '#4a2d1c')
+    }
+  }
+
+  function wish(x: number, y: number, dish: Dish) {
+    const bob = Math.floor(clock * 3) % 2
+    y += bob
+    rect(x - 1, y, 17, 12, '#2a1f14')
+    rect(x, y - 1, 15, 12, '#2a1f14')
+    rect(x, y, 15, 11, '#fdf6e3')
+    rect(x + 3, y + 11, 3, 2, '#2a1f14')
+    rect(x + 4, y + 10, 1, 2, '#fdf6e3')
+    if (dish === 'food') {
+      bowl(x + 3, y + 1, 'food')
+    } else {
+      rect(x + 7, y + 1, 1, 1, '#2f7fd0')
+      rect(x + 6, y + 2, 3, 2, '#4fb4ff')
+      rect(x + 5, y + 4, 5, 3, '#4fb4ff')
+      rect(x + 6, y + 7, 3, 1, '#2f7fd0')
+      rect(x + 6, y + 4, 1, 2, '#bfe6ff')
+    }
+  }
+
+  function drawLane(l: number) {
+    const y = laneY(l)
+    // plank wall
+    rect(0, y, W, 16, '#5a3d26')
+    for (let x = 0; x < W; x += 13) {
+      rect(x, y, 1, 16, '#47301e')
+      rect(x + 1, y, 1, 16, '#6b4a30')
+    }
+    rect(0, y, W, 2, '#3a2616')
+    // straw floor
+    rect(0, y + 16, W, LH - 30, l % 2 ? '#b99a62' : '#c2a46c')
+    for (let x = (l * 5) % 11; x < W; x += 11)
+      rect(x, y + 20 + ((x * 3) % 17), 3, 1, '#d8bf86')
+    rect(0, y + 16, W, 1, '#8a6f3e')
+    // counter rail
+    rect(0, y + LH - 14, W, 2, '#d9b27a')
+    rect(0, y + LH - 12, W, 7, '#7a4a2a')
+    rect(0, y + LH - 12, W, 1, '#9a6a3e')
+    rect(0, y + LH - 5, W, 3, '#3a2616')
+    // kennel door
+    rect(0, y + 4, LEFT + 2, LH - 18, '#3a2616')
+    rect(1, y + 6, LEFT - 2, LH - 22, '#12080a')
+    rect(LEFT + 1, y + 4, 2, LH - 18, '#c0392b')
+    rect(0, y + 4, LEFT + 3, 2, '#c0392b')
+    rect(2, y + LH - 18, LEFT - 4, 2, '#d8bf86') // straw in the doorway
+  }
+
+  function drawStation(l: number, who: number[], danger: boolean) {
+    const y = laneY(l)
+    rect(STAND - 7, y + 2, W - STAND + 7, LH - 6, '#35291f')
+    rect(STAND - 7, y + 2, 2, LH - 6, '#8c6a42')
+    if (danger && clock % 0.4 < 0.2)
+      rect(STAND - 7, y + 2, W - STAND + 7, LH - 6, '#6b2a22')
+    // kibble sack and water jug on the shelf
+    rect(STAND - 2, y + 4, 8, 9, '#a9743a')
+    rect(STAND - 1, y + 3, 6, 2, '#c99556')
+    rect(STAND, y + 7, 4, 3, '#f5e6c8')
+    rect(STAND + 10, y + 5, 8, 8, '#4fb4ff')
+    rect(STAND + 12, y + 3, 4, 2, '#d5dde8')
+    rect(STAND + 11, y + 6, 2, 5, '#bfe6ff')
+    who.forEach((_, n) => {
+      const c = shift.players.length > 1 ? COLORS[roster()[who[n]]] : '#ffd34d'
+      rect(STAND - 7 + n * 5, y + 2, 5, 2, c)
+    })
+  }
+
+  run({
+    busy: () => mode === 'play',
+    restart: () => {
+      mode = 'title'
+      shift = newShift(roster().length)
+      sparks = []
+    },
+    action: ready,
+    tap: ready,
+    direction(dx, dy, player) {
+      if (mode !== 'play') return ready()
+      if (dy) moveLane(shift, player, dy)
+      else
+        for (const e of toss(shift, player, dx < 0 ? 'food' : 'water')) react(e)
+    },
+    update(dt) {
+      clock += dt
+      note.time -= dt
+      sparks = sparks.filter(s => (s.life -= dt) > 0)
+      for (const s of sparks) {
+        s.x += s.vx * dt
+        s.y += s.vy * dt
+        s.vy += 90 * dt
+      }
+      if (mode !== 'play') return
+      for (const e of tick(shift, dt)) react(e)
+      score.offer(total())
+    },
+    draw() {
+      rect(0, 0, W, 272, '#0a0e26')
+      const names = roster()
+      const two = shift.players.length > 1
+      for (let l = 0; l < LANES; l++) {
+        drawLane(l)
+        drawStation(
+          l,
+          shift.players.flatMap((p, i) => (p.lane === l ? [i] : [])),
+          shift.danes.some(
+            d => d.lane === l && d.state === 'walk' && d.x > REACH - 40,
+          ),
+        )
+      }
+
+      // Danes, drawn lane by lane
+      for (const d of shift.danes) {
+        const y = laneY(d.lane)
+        const dane = DANES[d.coat]
+        const walking = d.state === 'walk'
+        const bob = walking ? ((clock * 7 + d.x / 6) % 2 < 1 ? 0 : 1) : 0
+        rect(d.x + 2, y + 27, 12, 2, 'rgba(0,0,0,0.3)')
+        sprite(dane.rows, d.x, y + 11 - bob, dane.colors, '#2a1f14')
+        if (walking) wish(d.x + 9, y - 1, d.want)
+        if (d.state === 'eat')
+          heart(d.x + 5, y + 2 - Math.floor((clock * 4) % 2), '#ff6bb0')
+        if (d.state === 'leave') heart(d.x + 5, y + 2, '#7dff8a')
+        if (d.needs > 1 && walking)
+          text(`x${d.needs}`, d.x + 14, y + 17, '#ffd34d', 'left')
+      }
+
+      for (const b of shift.bowls)
+        bowl(b.x, laneY(b.lane) + LH - 24 - (b.dir > 0 ? 1 : 0), b.dish)
+
+      shift.players.forEach((p, i) => {
+        const y = laneY(p.lane)
+        const rim = two ? COLORS[names[i]] : '#02030a'
+        rect(STAND + 1 + i * 3, y + 27, 13, 2, 'rgba(0,0,0,0.35)')
+        sprite(person(names[i]), STAND + 1 + i * 3, y + 11, PALETTE, rim)
+      })
+
+      for (const s of sparks) rect(s.x, s.y, 2, 2, s.color)
+
+      // header and footer bars
+      rect(0, 0, W, 18, '#0a0e26')
+      rect(0, 18, W, 1, '#3a4580')
+      if (two) {
+        text(`KAREN ${shift.players[0].score}`, 3, 5, COLORS.karen, 'left')
+        text(
+          `DUSTIN ${shift.players[1].score}`,
+          W - 3,
+          5,
+          COLORS.dustin,
+          'right',
+        )
+      } else {
+        text(`${shift.players[0].score}`, 3, 5, '#fff', 'left')
+        text(`HI ${score.best}`, W - 3, 5, '#ffd34d', 'right')
+      }
+      rect(0, 228, W, 44, '#0a0e26')
+      rect(0, 228, W, 1, '#3a4580')
+      for (let i = 0; i < shift.lives; i++) heart(4 + i * 9, 234, '#ff5a5a')
+      text(`SHIFT ${shift.level}`, W - 3, 234, '#cfd8ff', 'right')
+      text('FOOD', 3, 252, '#e0a96b', 'left')
+      text('◀', 40, 252, '#e0a96b', 'left')
+      text('▶', 160, 252, '#6cc6ff', 'left')
+      text('WATER', W - 3, 252, '#6cc6ff', 'right')
+      text('▲▼ KENNEL', W / 2, 262, '#8a94c8')
+
+      if (mode === 'play' && (note.time > 0 || shift.rest > 0))
+        panel([[note.text || `SHIFT ${shift.level}`, note.color]], 126)
+      if (mode === 'title') {
+        panel([
+          ['DANE', '#ffd34d'],
+          ['DISH DASH', '#ffd34d'],
+          [''],
+          ['FEED THE DANES'],
+          ['FOOD ◀   ▶ WATER'],
+          ['▲▼ CHANGE KENNEL'],
+          ['CATCH THE BOWLS'],
+          [''],
+          ...(two
+            ? ([
+                ['KAREN: WASD', COLORS.karen],
+                ['DUSTIN: ARROWS', COLORS.dustin],
+              ] as [string, string][])
+            : []),
+          ['PRESS START', '#ffd34d'],
+        ])
+        for (const [i, x] of [18, 174].entries()) {
+          const dane = DANES[i ? 1 : 0]
+          sprite(
+            dane.rows,
+            x,
+            31 + ((clock * 3) % 2 < 1 ? 0 : 1),
+            dane.colors,
+            '#2a1f14',
+          )
+        }
+      }
+      if (mode === 'over')
+        panel([...results(), [''], ['PRESS START', '#ffd34d']])
+    },
+  })
+</script>
