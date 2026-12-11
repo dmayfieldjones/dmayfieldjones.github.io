@@ -42,6 +42,8 @@ body.hop-page {
 }
 .buttons {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 0.75rem;
 }
 .hop button {
@@ -95,4 +97,11 @@ body.hop-page {
 .hop a {
   font-size: 0.55rem;
   color: #7fe3ff;
+}
+.hop details {
+  font-size: 0.55rem;
+  line-height: 2.2;
+}
+.hop details a {
+  display: block;
 }

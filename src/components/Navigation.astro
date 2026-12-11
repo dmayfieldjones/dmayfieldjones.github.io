@@ -10,7 +10,8 @@ const links = [
 
 const path = Astro.url.pathname.replace(/\/$/, '') || '/'
 // the games live at their own addresses but belong under Games
-const section = ['/hop', '/cave'].includes(path) ? '/games' : path
+const games = ['/salt-fork', '/puppies', '/maze', '/pollination', '/cave']
+const section = games.includes(path) ? '/games' : path
 const isCurrent = (href: string) =>
   section === href || section.startsWith(`${href}/`)
 ---

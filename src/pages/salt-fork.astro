@@ -5,30 +5,41 @@ import '../styles/game.css'
 ---
 
 <BaseLayout
-  title="Launch Day Hop"
-  description="A little retro farm-crossing game."
+  title="Salt Fork Crossing"
+  description="A little retro game: cross the farm road and the Salt Fork."
   bare
   bodyClass="hop-page"
 >
   <main class="hop">
-    <h1>LAUNCH DAY HOP</h1>
+    <h1>SALT FORK CROSSING</h1>
     <canvas
       id="game"
       width="624"
       height="816"
-      aria-label="Launch Day Hop game board"></canvas>
+      aria-label="Salt Fork Crossing game board"></canvas>
     <div class="buttons">
+      <button type="button" id="player">PLAY: KAREN</button>
       <button type="button" id="pause">PAUSE</button>
       <button type="button" id="sound">SOUND ON</button>
     </div>
     <p class="keys">Arrows or WASD to hop · P pauses · M mutes</p>
+    <p class="keys">Two players: Karen uses WASD, Dustin uses the arrows</p>
     <p class="swipes">Tap to hop forward · swipe to go sideways or back</p>
-    <p>Cross the road, ride the creek and get all four Danes home.</p>
-    <a href="/cave">Next adventure: cave dive →</a>
+    <p>Cross the road, ride the Salt Fork and get all four Danes home.</p>
+    <a href="/games">← All games</a>
   </main>
 </BaseLayout>
 
 <script>
+  import { PALETTE, DOG, DANES, person } from '../lib/farmSprites'
+  import {
+    roster,
+    keyPlayer,
+    playerButton,
+    NAMES,
+    COLORS,
+    type Who,
+  } from '../lib/players'
   import { DIVER_KAREN, DIVER_DUSTIN } from '../lib/diverSprites'
 
   const canvas = document.getElementById('game') as HTMLCanvasElement
@@ -47,97 +58,6 @@ import '../styles/game.css'
   const TIME = 30
   // Shown when all four kennels are filled. Write your own message here.
   const WIN_MESSAGE = ['ALL THE PUPS', 'ARE HOME!']
-
-  // --- sprites: one character per pixel ---------------------------------
-  const PALETTE: Record<string, string> = {
-    y: '#ffd95a', // blonde
-    d: '#d9a62e', // blonde shadow
-    s: '#f3c7a0', // skin
-    k: '#1b1b28',
-    h: '#b98a52', // sandy hair
-    A: '#dfe6f2', // air tank, regulator
-    G: '#8ff3ff', // mask glass
-    R: '#1b1b28', // black wetsuit
-    F: '#1b1b28', // black fins
-    P: '#ff5fb0', // pink fins
-    e: '#2f7fe0', // blue eyes
-    t: '#2bb7a8', // tank top
-    j: '#3d5fb5', // jeans
-    b: '#7a4a2a', // boots, collar
-    f: '#c98a4b', // fawn dane
-    m: '#3a2a22', // muzzle
-    w: '#ffffff', // smile
-  }
-  const FRONT = [
-    '......yyyy......',
-    '....yyyyyyyy....',
-    '...yyyyyyyyyy...',
-    '...yyssssssyy...',
-    '..dysessssesyd..',
-    '..yyssssssssyy..',
-    '..dyyswwwwsyyd..',
-    '..yydtssssttdy..',
-    '..dyyttttttyyd..',
-    '...ydttttttdy...',
-    '...s.tttttt.s...',
-    '.....jjjjjj.....',
-    '.....jj..jj.....',
-    '.....jj..jj.....',
-    '....bbb..bbb....',
-    '................',
-  ]
-  const BACK = [
-    '................',
-    '......yyyy......',
-    '.....yyydyy.....',
-    '....yyyydyyy....',
-    '....dyyyyyyd....',
-    '....ddyyyydd....',
-    '.....dyyyyd.....',
-    '...ttyydyyytt...',
-    '..sttydyyydtts..',
-    '..s.yydyydyy.s..',
-    '..s.dyyydyyd.s..',
-    '.....ydjjdy.....',
-    '.....jj..jj.....',
-    '.....jj..jj.....',
-    '....bbb..bbb....',
-    '................',
-  ]
-  const DOG = [
-    '................',
-    '.....ffffff.....',
-    '...mmffffffmm...',
-    '..mmmffffffmmm..',
-    '..mmfkmffmkfmm..',
-    '..mmfmmffmmfmm..',
-    '..mm.mmmmmm.mm..',
-    '.....mmkkmm.....',
-    '.....mmmmmm.....',
-    '.....bbbbbb.....',
-    '....ffffffff....',
-    '...ffffffffff...',
-    '...ff.ffff.ff...',
-    '...ff.ffff.ff...',
-    '..fff......fff..',
-    '................',
-  ]
-
-  // the four Danes, one per kennel: fawn, black, brindle, fawn
-  const BRINDLE = DOG.map((row, j) =>
-    [...row]
-      .map((c, i) => (c === 'f' && (i + 2 * j) % 5 < 2 ? 'z' : c))
-      .join(''),
-  )
-  const DANES = [
-    { rows: DOG, colors: PALETTE },
-    {
-      rows: DOG,
-      colors: { ...PALETTE, f: '#16161d', m: '#34343f', k: '#d9a860' },
-    },
-    { rows: BRINDLE, colors: { ...PALETTE, f: '#a9713d', z: '#3b2616' } },
-    { rows: DOG, colors: PALETTE },
-  ]
 
   function sprite(rows: string[], x: number, y: number, colors = PALETTE) {
     rows.forEach((row, j) => {
@@ -213,59 +133,81 @@ import '../styles/game.css'
   }
 
   // --- state ------------------------------------------------------------
-  type Mode = 'title' | 'play' | 'dying' | 'paused' | 'over' | 'won'
+  type Mode = 'title' | 'play' | 'paused' | 'over' | 'won'
   let mode: Mode = 'title'
   let level = 1
-  let score = 0
   let best = 0
   try {
     best = Number(localStorage.getItem('hop-best')) || 0
   } catch {
     /* storage blocked: the high score just isn't kept */
   }
-  let lives = 3
-  let time = TIME
   let wait = 0
   let filled: boolean[] = SLOTS.map(() => false)
-  const player = {
-    x: 6 * T,
-    row: START_ROW,
-    furthest: START_ROW,
-    fromX: 0,
-    fromY: 0,
-    hop: 0,
-    back: true,
-  }
   // bonus: a Morse call sign beeping in an empty kennel
   const bonus = { slot: -1, timer: 5 }
 
-  function resetPlayer() {
-    Object.assign(player, {
-      x: 6 * T,
+  interface Runner {
+    who: Who
+    startX: number
+    x: number
+    row: number
+    furthest: number
+    fromX: number
+    fromY: number
+    hop: number
+    back: boolean
+    time: number
+    lives: number
+    score: number
+    dying: number // seconds left of the splash or bump
+  }
+  let runners: Runner[] = []
+
+  function reset(r: Runner) {
+    Object.assign(r, {
+      x: r.startX,
       row: START_ROW,
       furthest: START_ROW,
       hop: 0,
       back: true,
+      time: TIME,
+      dying: 0,
     })
-    time = TIME
   }
+  function lineUp() {
+    const names = roster()
+    const starts = names.length > 1 ? [4 * T, 8 * T] : [6 * T]
+    runners = names.map((who, i) => {
+      const r = {
+        who,
+        startX: starts[i],
+        lives: 3,
+        score: 0,
+        fromX: 0,
+        fromY: 0,
+      } as Runner
+      reset(r)
+      return r
+    })
+  }
+  lineUp()
+
   function newGame() {
     level = 1
-    score = 0
-    lives = 3
     clock = 0
     filled = SLOTS.map(() => false)
     bonus.slot = -1
     bonus.timer = 5
-    resetPlayer()
+    lineUp()
     mode = 'play'
     jingle([392, 523, 659, 784])
   }
 
-  function addScore(n: number) {
-    score += n
-    if (score > best) {
-      best = score
+  function addScore(r: Runner, n: number) {
+    r.score += n
+    if (r.score > best) {
+      best = r.score
       try {
         localStorage.setItem('hop-best', String(best))
       } catch {
@@ -304,69 +246,96 @@ import '../styles/game.css'
   }
 
   // --- rules ------------------------------------------------------------
-  function die() {
-    mode = 'dying'
-    wait = 1.2
-    lives--
+  function die(r: Runner) {
+    r.dying = 1.2
+    r.lives--
     jingle([330, 262, 196, 131])
   }
 
-  function move(dx: number, dy: number) {
+  function move(dx: number, dy: number, i = 0) {
     unlockAudio()
     if (mode === 'title' || mode === 'over') return newGame()
     if (mode === 'won') {
       if (wait > 0) return
       level++
       filled = SLOTS.map(() => false)
-      resetPlayer()
+      for (const r of runners) reset(r)
       mode = 'play'
       return
     }
-    if (mode !== 'play' || player.hop > 0) return
-    const row = Math.min(START_ROW, Math.max(0, player.row + dy))
-    const x = Math.min(W - T, Math.max(0, player.x + dx * T))
-    if (row === player.row && x === player.x) return
-    Object.assign(player, {
-      fromX: player.x,
-      fromY: player.row,
-      x,
-      row,
-      hop: 0.1,
-    })
-    if (dy) player.back = dy < 0
+    const r = runners[i]
+    if (mode !== 'play' || !r || r.lives <= 0 || r.dying > 0 || r.hop > 0)
+      return
+    const row = Math.min(START_ROW, Math.max(0, r.row + dy))
+    const x = Math.min(W - T, Math.max(0, r.x + dx * T))
+    if (row === r.row && x === r.x) return
+    Object.assign(r, { fromX: r.x, fromY: r.row, x, row, hop: 0.1 })
+    if (dy) r.back = dy < 0
     beep(520, 0, 0.04)
   }
 
-  function arrive() {
-    const slot = SLOTS.findIndex(c => Math.abs(player.x - c * T) <= 7)
-    if (slot < 0 || filled[slot]) return die()
+  function arrive(r: Runner) {
+    const slot = SLOTS.findIndex(c => Math.abs(r.x - c * T) <= 7)
+    if (slot < 0 || filled[slot]) return die(r)
     filled[slot] = true
-    addScore(50 + Math.ceil(time) * 10)
+    addScore(r, 50 + Math.ceil(r.time) * 10)
     if (slot === bonus.slot) {
-      addScore(200)
+      addScore(r, 200)
       jingle([988, 1319, 1760])
       bonus.slot = -1
       bonus.timer = 6
     }
     bark()
     if (filled.every(Boolean)) {
-      addScore(1000)
+      addScore(r, 1000)
       mode = 'won'
       wait = 1
       jingle([523, 659, 784, 1047, 784, 1047])
-    } else resetPlayer()
+    } else reset(r)
+  }
+
+  function advance(r: Runner, dt: number) {
+    if (r.lives <= 0 && r.dying <= 0) return
+    if (r.dying > 0) {
+      r.dying -= dt
+      if (r.dying <= 0 && r.lives > 0) reset(r)
+      return
+    }
+    if ((r.time -= dt) <= 0) return die(r)
+    if (r.hop > 0) {
+      r.hop -= dt
+      if (r.hop > 0) return
+      if (r.row < r.furthest) {
+        r.furthest = r.row
+        addScore(r, 10)
+      }
+      if (r.row === 0) return arrive(r)
+    }
+
+    const lane = LANES.find(l => l.row === r.row)
+    if (!lane) return
+    const xs = objects(lane)
+    if (r.row >= 7) {
+      if (xs.some(x => r.x + 12 > x && r.x + 4 < x + lane.len * T)) die(r)
+      return
+    }
+    // river: the middle of the player has to be on something floating
+    const mid = r.x + T / 2
+    const onSomething = xs.some(
+      (x, i) =>
+        mid >= x - 2 &&
+        mid <= x + lane.len * T + 2 &&
+        !(lane.kind === 'diver' && diveState(i) === 'down'),
+    )
+    if (!onSomething) return die(r)
+    r.x += lane.speed * (1 + (level - 1) * 0.15) * dt
+    if (r.x < -T / 2 || r.x > W - T / 2) die(r)
   }
 
   function update(dt: number) {
     if (mode === 'paused') return
     clock += dt
     if (mode === 'won') wait -= dt
-    if (mode === 'dying' && (wait -= dt) <= 0) {
-      if (lives > 0) {
-        resetPlayer()
-        mode = 'play'
-      } else mode = 'over'
-    }
     if (mode !== 'play') return
 
     if ((bonus.timer -= dt) <= 0) {
@@ -375,36 +344,8 @@ import '../styles/game.css'
         bonus.slot < 0 ? open[Math.floor(Math.random() * open.length)] : -1
       bonus.timer = bonus.slot < 0 ? 7 : 5
     }
-    if ((time -= dt) <= 0) return die()
-    if (player.hop > 0) {
-      player.hop -= dt
-      if (player.hop > 0) return
-      if (player.row < player.furthest) {
-        player.furthest = player.row
-        addScore(10)
-      }
-      if (player.row === 0) return arrive()
-    }
-
-    const lane = LANES.find(l => l.row === player.row)
-    if (!lane) return
-    const xs = objects(lane)
-    if (player.row >= 7) {
-      if (xs.some(x => player.x + 12 > x && player.x + 4 < x + lane.len * T))
-        die()
-      return
-    }
-    // creek: the middle of the player has to be on something floating
-    const mid = player.x + T / 2
-    const onSomething = xs.some(
-      (x, i) =>
-        mid >= x - 2 &&
-        mid <= x + lane.len * T + 2 &&
-        !(lane.kind === 'diver' && diveState(i) === 'down'),
-    )
-    if (!onSomething) return die()
-    player.x += lane.speed * (1 + (level - 1) * 0.15) * dt
-    if (player.x < -T / 2 || player.x > W - T / 2) die()
+    for (const r of runners) if (mode === 'play') advance(r, dt)
+    if (runners.every(r => r.lives <= 0 && r.dying <= 0)) mode = 'over'
   }
 
   // --- drawing ----------------------------------------------------------
@@ -582,63 +523,94 @@ import '../styles/game.css'
       } else if (i === bonus.slot && clock % 0.5 < 0.35)
         text('CQ', c * T + 8, rowY(0) + 4, '#7fe3ff')
     })
-    rect(0, rowY(1), W, 5 * T, '#17508f') // creek
+    rect(0, rowY(1), W, 5 * T, '#17508f') // the Salt Fork
     for (let r = 1; r <= 5; r++)
       for (let x = (r * 29) % 40; x < W; x += 40)
         rect(x + Math.sin(clock + r) * 3, rowY(r) + 14, 8, 1, '#3b7fc4')
     for (const row of [6, START_ROW]) cornRow(rowY(row))
+    // the river sign on the bank
+    rect(130, rowY(6) + 3, 74, 11, '#2f6b3a')
+    text('SALT FORK', 167, rowY(6) + 5, '#fff')
     rect(0, rowY(7), W, 5 * T, '#4a3b30') // dirt road
     for (let r = 8; r <= 11; r++)
       for (let x = 4; x < W; x += 24) rect(x, rowY(r), 10, 1, '#7d6a54')
 
     for (const l of LANES) objects(l).forEach((x, i) => drawObject(l, x, i))
 
-    if (mode !== 'title' && mode !== 'won') {
-      let { x } = player
-      let y = rowY(player.row)
-      if (player.hop > 0) {
-        const p = 1 - player.hop / 0.1
-        x = player.fromX + (player.x - player.fromX) * p
-        y =
-          rowY(player.fromY + (player.row - player.fromY) * p) -
-          Math.sin(p * Math.PI) * 4
+    const two = runners.length > 1
+    for (const r of runners) {
+      if (mode === 'title' || mode === 'won') break
+      if (r.lives <= 0 && r.dying <= 0) continue
+      let { x } = r
+      let y = rowY(r.row)
+      if (r.hop > 0) {
+        const p = 1 - r.hop / 0.1
+        x = r.fromX + (r.x - r.fromX) * p
+        y = rowY(r.fromY + (r.row - r.fromY) * p) - Math.sin(p * Math.PI) * 4
       }
-      if (mode === 'dying') {
-        const splash = player.row < 6
-        const c = splash ? '#bfe6ff' : '#ffd34d'
-        const r = (1.2 - wait) * 9
+      if (r.dying > 0) {
+        const c = r.row < 6 ? '#bfe6ff' : '#ffd34d'
+        const size = (1.2 - r.dying) * 9
         for (let a = 0; a < 8; a++)
           rect(
-            x + 7 + Math.cos((a * Math.PI) / 4) * r,
-            y + 7 + Math.sin((a * Math.PI) / 4) * r,
+            x + 7 + Math.cos((a * Math.PI) / 4) * size,
+            y + 7 + Math.sin((a * Math.PI) / 4) * size,
             2,
             2,
             c,
           )
       } else {
-        const rows = player.back ? BACK : FRONT
+        const rows = person(r.who, r.back)
         for (const [ox, oy] of [
           [-1, 0],
           [1, 0],
           [0, -1],
           [0, 1],
         ])
-          silhouette(rows, x + ox, y + oy)
+          silhouette(rows, x + ox, y + oy, two ? COLORS[r.who] : '#02030a')
         sprite(rows, x, y)
       }
     }
 
     // HUD
-    text(`SCORE ${score}`, 3, 4, '#fff', 'left')
-    text(`HI ${best}`, W - 3, 4, '#ffd34d', 'right')
     const bottom = rowY(13) + 4
-    for (let i = 0; i < lives; i++) {
-      rect(4 + i * 9, bottom, 6, 3, PALETTE.y)
-      rect(5 + i * 9, bottom + 3, 4, 4, PALETTE.s)
+    if (two) {
+      runners.forEach((r, i) => {
+        const color = COLORS[r.who]
+        text(
+          `${NAMES[r.who]} ${r.score}`,
+          i ? W - 3 : 3,
+          4,
+          color,
+          i ? 'right' : 'left',
+        )
+        const x = i ? W / 2 + 8 : 4
+        text(`x${Math.max(0, r.lives)}`, x, bottom, color, 'left')
+        const bar = Math.max(0, Math.round((r.time / TIME) * 66))
+        rect(x + 22, bottom + 1, bar, 6, color)
+      })
+    } else {
+      const r = runners[0]
+      text(`SCORE ${r.score}`, 3, 4, '#fff', 'left')
+      text(`HI ${best}`, W - 3, 4, '#ffd34d', 'right')
+      for (let i = 0; i < r.lives; i++) {
+        rect(4 + i * 9, bottom, 6, 3, r.who === 'karen' ? PALETTE.y : PALETTE.h)
+        rect(5 + i * 9, bottom + 3, 4, 4, PALETTE.s)
+      }
+      const bar = Math.max(0, Math.round((r.time / TIME) * 120))
+      rect(W - 4 - bar, bottom + 1, bar, 6, r.time < 8 ? '#ff6b6b' : '#5cc85c')
     }
-    text(`L${level}`, 44, bottom, '#cfd8ff')
-    const bar = Math.max(0, Math.round((time / TIME) * 120))
-    rect(W - 4 - bar, bottom + 1, bar, 6, time < 8 ? '#ff6b6b' : '#5cc85c')
+    text(`L${level}`, two ? W / 2 - 4 : 44, bottom, '#cfd8ff')
+
+    const results = () => {
+      if (!two) return ['GAME OVER', `SCORE ${runners[0].score}`]
+      const [a, b] = runners
+      const winner =
+        a.score === b.score
+          ? 'IT’S A TIE!'
+          : `${NAMES[(a.score > b.score ? a : b).who]} WINS!`
+      return [winner, ...runners.map(r => `${NAMES[r.who]} ${r.score}`)]
+    }
 
     const panel = (lines: string[]) => {
       const h = lines.length * 14 + 12
@@ -650,22 +622,29 @@ import '../styles/game.css'
     }
     if (mode === 'title') {
       panel([
-        'LAUNCH DAY HOP',
+        'SALT FORK CROSSING',
         'FILL THE KENNELS',
         'CQ = BONUS',
         '',
         'PRESS START',
       ])
-      sprite(FRONT, W / 2 - 24, rowY(9))
+      if (two) {
+        sprite(person('karen'), W / 2 - 40, rowY(9))
+        sprite(person('dustin'), W / 2 - 22, rowY(9))
+      } else sprite(person(runners[0].who), W / 2 - 24, rowY(9))
       sprite(DOG, W / 2 + 8, rowY(9))
     }
     if (mode === 'paused') panel(['PAUSED'])
-    if (mode === 'over')
-      panel(['GAME OVER', `SCORE ${score}`, '', 'PRESS START'])
+    if (mode === 'over') panel([...results(), '', 'PRESS START'])
     if (mode === 'won') panel([...WIN_MESSAGE, '', 'PRESS START'])
   }
 
   // --- input ------------------------------------------------------------
+  playerButton(() => {
+    mode = 'title'
+    filled = SLOTS.map(() => false)
+    lineUp()
+  })
   const KEYS: Record<string, [number, number]> = {
     arrowup: [0, -1],
     w: [0, -1],
@@ -713,9 +692,8 @@ import '../styles/game.css'
     e.preventDefault()
     if (e.repeat) return
     // Enter and Space start or continue, but don't hop
-    if ((k === 'enter' || k === ' ') && (mode === 'play' || mode === 'dying'))
-      return
-    move(...dir)
+    if ((k === 'enter' || k === ' ') && mode === 'play') return
+    move(...dir, keyPlayer(k))
   })
 
   let touch: { x: number; y: number; swiped: boolean } | undefined

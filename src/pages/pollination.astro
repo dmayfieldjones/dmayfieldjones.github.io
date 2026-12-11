@@ -1,0 +1,652 @@
+---
+import GameShell from '../components/GameShell.astro'
+
+const sources = [
+  [
+    'Cone KC, Burr FA, Burr B (1986) Molecular analysis of the maize anthocyanin regulatory locus C1. PNAS 83:9631',
+    'https://pubmed.ncbi.nlm.nih.gov/3025847/',
+  ],
+  [
+    'Paz-Ares J, Wienand U, Peterson PA, Saedler H (1986) Molecular cloning of the c locus of Zea mays. EMBO J 5:829',
+    'https://pubmed.ncbi.nlm.nih.gov/15957214/',
+  ],
+  [
+    'Paz-Ares J, Ghosal D, Wienand U, Peterson PA, Saedler H (1987) The regulatory c1 locus of Zea mays encodes a protein with homology to myb proto-oncogene products. EMBO J 6:3553',
+    'https://pubmed.ncbi.nlm.nih.gov/3428265/',
+  ],
+  [
+    'Grotewold E, Drummond BJ, Bowen B, Peterson T (1994) The myb-homologous P gene controls phlobaphene pigmentation in maize floral organs. Cell 76:543',
+    'https://pubmed.ncbi.nlm.nih.gov/8313474/',
+  ],
+  [
+    'Grotewold E, Athma P, Peterson T (1991) Alternatively spliced products of the maize P gene encode proteins with homology to the DNA-binding domain of myb-like transcription factors. PNAS 88:4587',
+    'https://pubmed.ncbi.nlm.nih.gov/2052542/',
+  ],
+  [
+    'Lechelt C et al. (1989) Isolation and molecular analysis of the maize P locus. Mol Gen Genet 219:225',
+    'https://pubmed.ncbi.nlm.nih.gov/2559311/',
+  ],
+  [
+    'Emerson RA (1914) The inheritance of a recurring somatic variation in variegated ears of maize. Am Nat 48:87',
+    'https://doi.org/10.1086/279393',
+  ],
+  [
+    'Robbins ML et al. (2009) Gene structure induced epigenetic modifications of pericarp color1 alleles of maize result in tissue-specific mosaicism. PLoS ONE 4:e8231',
+    'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0008231',
+  ],
+  [
+    'Su W, Zuo T, Peterson T (2020) Ectopic expression of a maize gene is induced by composite insertions generated through alternative transposition (2020; cites Emerson 1917 on the pericarp)',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC7768264/',
+  ],
+  [
+    'Correns C (1899) Untersuchungen über die Xenien bei Zea mays. Ber Dtsch Bot Ges 17:410',
+    'https://doi.org/10.1111/j.1438-8677.1899.tb04828.x',
+  ],
+  [
+    'Correns C (1901) Bastarde zwischen Maisrassen. Ber Dtsch Bot Ges 19:211',
+    'https://doi.org/10.1111/j.1438-8677.1901.tb04986.x',
+  ],
+  [
+    'Sari H et al. (2023) on Focke 1881 and the term xenia (2023 paper on Pisum hybrids)',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC10672187/',
+  ],
+  [
+    'James MG, Robertson DS, Myers AM (1995) Characterization of the maize gene sugary1. Plant Cell 7:417',
+    'https://pubmed.ncbi.nlm.nih.gov/7773016/',
+  ],
+  [
+    'Dinges JR, Colleoni C, Myers AM, James MG (2001) Molecular structure of three mutations at the maize sugary1 locus. Plant Physiol 125:1406',
+    'https://pubmed.ncbi.nlm.nih.gov/11244120/',
+  ],
+  [
+    'Laughnan JR (1953) The effect of the sh2 factor on carbohydrate reserves in the mature endosperm of maize. Genetics 38:485',
+    'https://pubmed.ncbi.nlm.nih.gov/17247452/',
+  ],
+  [
+    'Bhave MR, Lawrence S, Barton C, Hannah LC (1990) Identification and molecular characterization of shrunken-2 cDNA clones of maize. Plant Cell 2:581',
+    'https://pubmed.ncbi.nlm.nih.gov/1967077/',
+  ],
+  [
+    'Larson D (2003) Supersweet sweet corn: 50 years in the making. University of Illinois News Bureau',
+    'https://news.illinois.edu/supersweet-sweet-corn-50-years-in-the-making/',
+  ],
+  [
+    'Gonzales JW, Rhodes AM, Dickinson DB (1976) Carbohydrate and enzymic characterization of a high sucrose sugary inbred line of sweet corn. Plant Physiol 58:28',
+    'https://pubmed.ncbi.nlm.nih.gov/16659614/',
+  ],
+  [
+    'Zhang X et al. (2019) Maize sugary enhancer1 (se1) is a gene affecting endosperm starch metabolism. PNAS 116:20776',
+    'https://pubmed.ncbi.nlm.nih.gov/31548423/',
+  ],
+  [
+    'Kermicle JL (1970) Dependence of the R-mottled aleurone phenotype in maize on mode of sexual transmission. Genetics 66:69',
+    'https://pubmed.ncbi.nlm.nih.gov/17248508/',
+  ],
+  [
+    'Gent JI et al. (2022) The maize gene maternal derepression of r1 encodes a DNA glycosylase that demethylates DNA (2022)',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC9516051',
+  ],
+  [
+    'Higgins K, Gent J, Anderson S (2025) MDR1 DNA glycosylase regulates the expression of genomically imprinted genes and Helitrons',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC12208698',
+  ],
+  [
+    'Dooner HK, Nelson OE (1977) Controlling element-induced alterations in UDPglucose:flavonoid glucosyltransferase. PNAS 74:5623',
+    'https://pubmed.ncbi.nlm.nih.gov/16592474/',
+  ],
+  [
+    'Fedoroff NV, Furtek DB, Nelson OE (1984) Cloning of the bronze locus in maize by a simple and generalizable procedure using Ac. PNAS 81:3825',
+    'https://pubmed.ncbi.nlm.nih.gov/16593478/',
+  ],
+  [
+    'McClintock B (1950) The origin and behavior of mutable loci in maize. PNAS 36:344',
+    'https://pubmed.ncbi.nlm.nih.gov/15430309/',
+  ],
+  [
+    'Nobel Prize in Physiology or Medicine 1983, press release',
+    'https://www.nobelprize.org/prizes/medicine/1983/press-release/',
+  ],
+  [
+    'McClintock and the Ac/Ds elements (course notes, NDSU)',
+    'https://www.ndsu.edu/pubweb/~mcclean/plsc731/transposon/tag1.htm',
+  ],
+  [
+    'Baseggio M et al. (2019) and Hu Y et al. (2021): su1 on chromosome 4, sh2 on chromosome 3',
+    'https://pmc.ncbi.nlm.nih.gov/articles/PMC7902669/',
+  ],
+]
+---
+
+<GameShell
+  title="Pollination Day"
+  description="A little retro genetics puzzle with real maize genes."
+  keys="Arrows to choose, Enter to confirm, down to go back"
+  swipes="Tap a plant to choose it"
+  goal="Pick which plant gets the silks and which gives pollen, then keep stray pollen out. Fill an order to unlock its history."
+>
+  <details>
+    <summary>References</summary>
+    {sources.map(([label, href]) => <a href={href}>{label}</a>)}
+  </details>
+</GameShell>
+
+<script>
+  import {
+    run,
+    rect,
+    text,
+    sprite,
+    panel,
+    jingle,
+    beep,
+    highScore,
+    W,
+  } from '../lib/arcade'
+  import { PALETTE, person } from '../lib/farmSprites'
+  import { roster, NAMES, COLORS } from '../lib/players'
+  import {
+    ORDERS,
+    KINDS,
+    KIND_NAMES,
+    LABEL,
+    cross,
+    harvest,
+    filled,
+    strayFrom,
+    type Kind,
+    type Plant,
+    type Gene,
+    type Allele,
+  } from '../lib/pollination'
+
+  const score = highScore('pollination-best')
+  type Mode =
+    | 'title'
+    | 'ear'
+    | 'pollen'
+    | 'bag'
+    | 'shake'
+    | 'harvest'
+    | 'history'
+    | 'done'
+  let mode: Mode = 'title'
+  let first = 0 // which order to start at
+  let round = 0
+  let scores = [0, 0] // one per player
+  let turn = 0 // with two, we swap after every ear
+  let tries = 0
+  let cursor = 0
+  let ear = 0
+  let pollen = 0
+  let stray = 0
+  let kernels: Kind[] = []
+  let clock = 0
+  let since = 0
+  let swing = 0
+  let won = false
+  let gained = 0
+  let page = 0 // which page of the history card
+
+  const order = () => ORDERS[round]
+  const two = () => roster().length > 1
+  const who = () => roster()[two() ? turn : 0]
+  const go = (next: Mode) => {
+    mode = next
+    since = clock
+  }
+  // the marker sweeps back and forth, quicker in later orders
+  const marker = () => {
+    const p = (swing * (0.55 + round * 0.04)) % 2
+    return p < 1 ? p : 2 - p
+  }
+  const ZONE = 0.12 // half-width of the calm zone
+
+  function choose(next: number) {
+    round = next
+    tries = 0
+    cursor = 0
+    go('ear')
+  }
+
+  function confirm() {
+    if (clock - since < 0.25) return
+    if (mode === 'title') {
+      scores = [0, 0]
+      turn = 0
+      choose(first)
+    } else if (mode === 'ear') {
+      ear = cursor
+      beep(660)
+      go('pollen')
+    } else if (mode === 'pollen') {
+      pollen = cursor
+      beep(880)
+      stray = 0
+      swing = 0
+      go('bag')
+    } else if (mode === 'bag' || mode === 'shake') {
+      const miss = Math.abs(marker() - 0.5) - ZONE
+      stray = Math.min(0.4, stray + strayFrom(miss))
+      if (miss > 0) jingle([220, 180])
+      else jingle([784, 988])
+      if (mode === 'bag') {
+        swing = 0.7
+        go('shake')
+      } else finish()
+    } else if (mode === 'harvest' && clock - since > 1) {
+      if (won) {
+        page = 0
+        return go('history')
+      }
+      if (two()) turn = 1 - turn
+      cursor = 0
+      go('ear')
+    } else if (mode === 'history' && clock - since > 0.5) {
+      if (page < order().history.length - 1) {
+        page++
+        since = clock
+        return
+      }
+      if (two()) turn = 1 - turn
+      if (round < ORDERS.length - 1) choose(round + 1)
+      else go('done')
+    } else if (mode === 'done' && clock - since > 1) go('title')
+  }
+
+  function back() {
+    cursor = ear
+    go('ear')
+  }
+
+  function finish() {
+    const o = order()
+    kernels = harvest(o.plants[ear], o.plants[pollen], stray, 8 * 16)
+    won = filled(o, ear, pollen) && stray < 0.1
+    gained = 0
+    if (won) {
+      gained = Math.max(40, 100 - tries * 30) + Math.round((0.1 - stray) * 500)
+      scores[two() ? turn : 0] += gained
+      score.offer(scores[two() ? turn : 0])
+      jingle([523, 659, 784, 1047])
+    } else {
+      tries++
+      jingle([330, 262])
+    }
+    go('harvest')
+  }
+
+  // plant cards
+  const cardW = () => Math.floor((W - 8) / order().plants.length)
+  const cardX = (i: number) => 4 + i * cardW()
+
+  const BASE: Record<Kind, [string, string]> = {
+    purple: ['#7b3fa8', '#b47fe0'],
+    purpleSweet: ['#7b3fa8', '#b47fe0'],
+    yellow: ['#f2c230', '#ffe98a'],
+    sweet: ['#f2c230', '#ffe98a'],
+    super: ['#d9b45a', '#f3dfa0'],
+    mottled: ['#f2c230', '#ffe98a'],
+    bronze: ['#a56a2c', '#cf9a58'],
+    spotted: ['#a56a2c', '#cf9a58'],
+    red: ['#b3262e', '#e56a6a'],
+  }
+  function kernelDot(kind: Kind, x: number, y: number, n = 0) {
+    const [body, shine] = BASE[kind]
+    if (kind === 'super') {
+      // supersweet dries to a small, deeply shrunken kernel
+      rect(x + 1, y + 1, 4, 5, body)
+      rect(x + 2, y + 2, 2, 3, '#8a6a22')
+      return
+    }
+    rect(x, y, 6, 6, body)
+    rect(x + 1, y + 1, 2, 2, shine)
+    if (kind === 'sweet' || kind === 'purpleSweet') {
+      // sweet corn dries wrinkled
+      const crease = kind === 'sweet' ? '#a87c10' : '#3d1a58'
+      rect(x + 3, y + 3, 2, 1, crease)
+      rect(x + 1, y + 4, 1, 1, crease)
+    }
+    if (kind === 'mottled') {
+      rect(x + 1 + (n % 3), y + 1, 3, 2, '#7b3fa8')
+      rect(x + 3 - (n % 2), y + 3 + (n % 2), 2, 2, '#9a5cc4')
+    }
+    if (kind === 'spotted') {
+      rect(x + 1 + (n % 4), y + 1 + (n % 3), 2, 2, '#4a1670')
+      rect(x + 4 - (n % 3), y + 4, 1, 1, '#4a1670')
+    }
+  }
+
+  function chipStyle(gene: Gene, allele: Allele): [string, string] {
+    if (allele === 'm') return ['#c0602c', '#fff']
+    if (allele === '-')
+      return gene === 'ac' ? ['#39406a', '#cfd8ff'] : ['#2c8fb0', '#fff']
+    return gene === 'c1' || gene === 'r1'
+      ? ['#7b3fa8', '#fff']
+      : gene === 'p1'
+        ? ['#b3262e', '#fff']
+        : ['#e8ecf8', '#10163a']
+  }
+  /** One allele, in maize notation: dominant capitalized, recessive not. */
+  function chip(gene: Gene, allele: Allele, mid: number, y: number) {
+    const label = LABEL[gene][allele]!
+    const [bg, ink] = chipStyle(gene, allele)
+    const w = Math.max(28, label.length * 8 + 4)
+    rect(mid - w / 2, y, w, 9, bg)
+    text(label, mid, y + 1, ink)
+  }
+  const genesOf = (plant: Plant) => Object.entries(plant) as [Gene, string][]
+
+  /** The kernel a plant grew from: what a true-breeding sibling would show. */
+  function seedOf(plant: Plant): Kind {
+    const mix = cross(plant, plant)
+    return KINDS.reduce((a, b) => ((mix[b] ?? 0) > (mix[a] ?? 0) ? b : a))
+  }
+
+  function plant(p: Plant, i: number, selected: boolean) {
+    const x = cardX(i)
+    const w = cardW() - 4
+    const mid = x + Math.floor(w / 2) + 2
+    rect(x + 2, 78, w, 120, selected ? '#27316b' : '#10163a')
+    if (selected) {
+      rect(x + 2, 78, w, 2, '#ffd34d')
+      rect(x + 2, 196, w, 2, '#ffd34d')
+    }
+    rect(mid - 1, 94, 3, 50, '#4f8a2c') // stalk
+    for (const [dy, side] of [
+      [104, -1],
+      [114, 1],
+      [128, -1],
+    ]) {
+      rect(side < 0 ? mid - 12 : mid + 2, dy, 11, 3, '#78b53c')
+      rect(side < 0 ? mid - 15 : mid + 12, dy + 3, 4, 3, '#78b53c')
+    }
+    for (const [dx, dy] of [
+      [0, 86],
+      [-6, 90],
+      [6, 90],
+      [-3, 88],
+      [3, 88],
+    ])
+      rect(mid + dx - 1, dy, 2, 9, '#d8c77a')
+    rect(mid + 2, 116, 6, 12, '#8bbf4a') // ear shoot
+    rect(mid + 3, 111, 4, 5, '#ffb3c8') // silks
+    kernelDot(seedOf(p), mid - 3, 147, i)
+    let y = 156
+    for (const [gene, pair] of genesOf(p))
+      for (const allele of pair) {
+        chip(gene, allele as Allele, mid, y)
+        y += 10
+      }
+    text(`${i + 1}`, x + 9, 82, '#aab4e8')
+  }
+
+  function wanted() {
+    const o = order()
+    rect(0, 14, W, 58, '#1a1030')
+    text(`ORDER ${round + 1} OF ${ORDERS.length}`, W / 2, 20, '#7fe3ff')
+    o.ask.forEach((line, i) => text(line, W / 2, 33 + i * 11))
+    // a sample of the ear they want
+    let n = 0
+    const sample = KINDS.flatMap(k =>
+      Array<Kind>(Math.round((o.want[k] ?? 0) * 16)).fill(k),
+    )
+    for (const k of sample) kernelDot(k, 48 + 7 * n, 60, n++)
+  }
+
+  const MEANING: Record<Gene, Partial<Record<Allele, string>>> = {
+    c1: { '+': 'PURPLE', '-': 'YELLOW' },
+    su1: { '+': 'STARCHY', '-': 'SWEET' },
+    sh2: { '+': 'STARCHY', '-': 'SHRUNK' },
+    r1: { '+': 'COLOR', '-': 'NONE' },
+    bz1: { '+': 'PURPLE', '-': 'BRONZE', m: 'HAS DS' },
+    ac: { '+': 'ACTIVE', '-': 'NO AC' },
+    p1: { '+': 'RED', '-': 'CLEAR' },
+  }
+  /** A key to the alleles in this order. */
+  function legend() {
+    const used = new Map<string, [Gene, Allele]>()
+    for (const p of order().plants)
+      for (const [gene, pair] of genesOf(p))
+        for (const a of pair) used.set(gene + a, [gene, a as Allele])
+    ;[...used.values()].forEach(([gene, allele], i) => {
+      const x = i % 2 ? 104 : 2
+      const y = 236 + Math.floor(i / 2) * 11
+      chip(gene, allele, x + 22, y)
+      text(MEANING[gene][allele]!, x + 46, y + 1, '#cfd8ff', 'left')
+    })
+  }
+
+  function drawChoose() {
+    wanted()
+    order().plants.forEach((p, i) => plant(p, i, i === cursor))
+    if (mode === 'ear') {
+      text(
+        two() ? `${NAMES[who()]}: WHICH` : 'WHICH PLANT GETS',
+        W / 2,
+        202,
+        '#ffb3c8',
+      )
+      text(
+        two() ? 'PLANT GETS SILKS?' : 'THE EAR? (SILKS)',
+        W / 2,
+        213,
+        '#ffb3c8',
+      )
+    } else {
+      text(`EAR: PLANT ${ear + 1}`, W / 2, 202, '#ffb3c8')
+      text('WHOSE POLLEN?', W / 2, 213, '#d8c77a')
+      text('SAME PLANT = SELF', W / 2, 224, '#9aa6d8')
+      text('◀ BACK', 4, 20, '#ffd34d', 'left')
+    }
+    legend()
+  }
+
+  function drawTiming() {
+    wanted()
+    const bag = mode === 'bag'
+    text(
+      bag ? 'BAG THE EAR SHOOT' : 'SHAKE ON THE POLLEN',
+      W / 2,
+      86,
+      '#ffd34d',
+    )
+    text('TAP WHEN THE WIND', W / 2, 100)
+    text('IS CALM', W / 2, 112)
+    // the plant being worked on
+    sprite(person(who(), true), 74, 178, PALETTE, '#02030a')
+    rect(102, 130, 4, 66, '#4f8a2c')
+    rect(106, 150, 10, 22, '#8bbf4a')
+    rect(108, 143, 6, 7, '#ffb3c8')
+    if (!bag) {
+      rect(102, 134, 18, 30, '#c9a468') // tassel bag tipped over the silks
+      for (let i = 0; i < 12; i++)
+        rect(
+          104 + ((i * 7) % 16),
+          140 + ((clock * 30 + i * 9) % 30),
+          1,
+          1,
+          '#ffe27a',
+        )
+    }
+    // wind streaks, gusting hardest at the ends of the bar
+    const gust = Math.abs(marker() - 0.5) * 2
+    for (let i = 0; i < 7; i++) {
+      const x = (clock * (30 + gust * 120) + i * 53) % W
+      rect(x, 132 + ((i * 23) % 60), 4 + gust * 14, 1, '#bfe6ff')
+    }
+    rect(14, 214, 180, 12, '#8c2f24')
+    rect(14 + (0.5 - ZONE) * 180, 214, ZONE * 2 * 180, 12, '#3f9c4a')
+    rect(14 + marker() * 178, 210, 3, 20, '#fff')
+    text('CALM', W / 2, 232, '#7dff8a')
+  }
+
+  function drawHarvest() {
+    const o = order()
+    text(
+      won ? 'ORDER FILLED!' : 'NOT QUITE',
+      W / 2,
+      20,
+      won ? '#7dff8a' : '#ff8a3a',
+    )
+    // the ear: 8 rows of 16 kernels
+    rect(36, 38, 140, 66, '#d9c9a0')
+    rect(14, 52, 24, 12, '#8bbf4a')
+    rect(14, 78, 24, 12, '#8bbf4a')
+    kernels.forEach((k, i) =>
+      kernelDot(k, 42 + Math.floor(i / 8) * 8, 40 + (i % 8) * 8, i * 7),
+    )
+
+    text('GOT  WANTED', W - 8, 112, '#9aa6d8', 'right')
+    let y = 125
+    for (const k of KINDS) {
+      const got = kernels.filter(c => c === k).length / kernels.length
+      const want = o.want[k] ?? 0
+      if (!got && !want) continue
+      kernelDot(k, 6, y)
+      text(KIND_NAMES[k], 16, y, '#fff', 'left')
+      text(`${Math.round(got * 100)}%`, 152, y, '#fff', 'right')
+      text(`${Math.round(want * 100)}%`, W - 8, y, '#9aa6d8', 'right')
+      y += 12
+    }
+
+    const wrongParent =
+      (o.mother !== undefined && ear !== o.mother) ||
+      (o.father !== undefined && pollen !== o.father)
+    const lines = won
+      ? [`+${gained} POINTS`]
+      : stray >= 0.1
+        ? ['STRAY POLLEN GOT IN', 'FROM THE NEIGHBOR’S', 'FIELD CORN']
+        : wrongParent
+          ? ['READ THE ORDER AGAIN:', 'IT NAMES ONE OF', 'THE PARENTS']
+          : ['THAT CROSS CAN’T', 'MAKE THIS EAR.', 'TRY OTHER PARENTS']
+    lines.forEach((line, i) =>
+      text(line, W / 2, 188 + i * 12, won ? '#fff' : '#ffd34d'),
+    )
+    if (clock - since > 1)
+      text(won ? 'SEE ITS HISTORY ▶' : 'TRY AGAIN', W / 2, 244, '#ffd34d')
+  }
+
+  function drawHistory() {
+    const pages = order().history
+    rect(4, 20, W - 8, 220, '#1a1030')
+    text('FIELD NOTES', W / 2, 28, '#7fe3ff')
+    pages[page].forEach((line, i) =>
+      text(line, W / 2, 46 + i * 14, i ? '#fff' : '#ffd34d'),
+    )
+    if (pages.length > 1)
+      text(`${page + 1}/${pages.length}`, W - 10, 28, '#9aa6d8', 'right')
+    if (clock - since > 0.5)
+      text(
+        page < pages.length - 1 ? 'NEXT ▶' : 'PRESS START',
+        W / 2,
+        250,
+        '#ffd34d',
+      )
+  }
+
+  run({
+    busy: () => mode === 'bag' || mode === 'shake',
+    action: confirm,
+    restart() {
+      scores = [0, 0]
+      turn = 0
+      go('title')
+    },
+    direction(dx, dy, player) {
+      if (mode === 'title') {
+        if (dx) first = (first + dx + ORDERS.length) % ORDERS.length
+        return
+      }
+      if (two() && player !== turn) return // not your turn
+      if (mode === 'ear' || mode === 'pollen') {
+        const n = order().plants.length
+        if (dx) cursor = (cursor + dx + n) % n
+        else if (dy && mode === 'pollen') back()
+      }
+    },
+    tap(x, y) {
+      // on the title, tapping the sides of the gene line changes where to start
+      if (mode === 'title' && y > 158 && y < 186) {
+        first = (first + (x < W / 2 ? -1 : 1) + ORDERS.length) % ORDERS.length
+        return
+      }
+      if (mode === 'pollen' && x < 64 && y < 44) return back()
+      if (mode === 'ear' || mode === 'pollen') {
+        if (y < 78 || y > 196) return
+        cursor = Math.max(
+          0,
+          Math.min(order().plants.length - 1, Math.floor((x - 4) / cardW())),
+        )
+      }
+      confirm()
+    },
+    update(dt) {
+      clock += dt
+      swing += dt
+    },
+    draw() {
+      rect(0, 0, W, 272, '#02030a')
+      if (two()) {
+        // the marker shows whose turn it is
+        text(
+          `${turn === 0 ? '▶' : ' '}KAREN ${scores[0]}`,
+          3,
+          4,
+          COLORS.karen,
+          'left',
+        )
+        text(
+          `${turn === 1 ? '▶' : ' '}DUSTIN ${scores[1]}`,
+          W - 3,
+          4,
+          COLORS.dustin,
+          'right',
+        )
+      } else {
+        text(`SCORE ${scores[0]}`, 3, 4, '#fff', 'left')
+        text(`HI ${score.best}`, W - 3, 4, '#ffd34d', 'right')
+      }
+      if (mode === 'ear' || mode === 'pollen') drawChoose()
+      if (mode === 'bag' || mode === 'shake') drawTiming()
+      if (mode === 'harvest') drawHarvest()
+      if (mode === 'history') drawHistory()
+      if (mode === 'title')
+        panel([
+          ['POLLINATION DAY', '#ffd34d'],
+          [''],
+          ['READ THE ORDER'],
+          ['CHOOSE PARENTS'],
+          ['KEEP STRAY POLLEN OUT'],
+          [''],
+          [`◀ START: ${ORDERS[first].story} ▶`, '#7fe3ff'],
+          [''],
+          ['PRESS START', '#ffd34d'],
+        ])
+      if (mode === 'done') {
+        const [a, b] = scores
+        const result: [string, string?][] = two()
+          ? [
+              [
+                a === b
+                  ? 'IT’S A TIE!'
+                  : `${NAMES[roster()[a > b ? 0 : 1]]} WINS!`,
+                '#7dff8a',
+              ],
+              [`KAREN ${a}`, COLORS.karen],
+              [`DUSTIN ${b}`, COLORS.dustin],
+            ]
+          : [['SEASON COMPLETE!', '#7dff8a'], [`SCORE ${a}`]]
+        panel([
+          ...result,
+          [''],
+          ['ONE MORE: SE1, FOUND BY', '#7fe3ff'],
+          ['DUSTY RHODES AT ILLINOIS', '#7fe3ff'],
+          ['IN THE 1970S, MAKES SWEET', '#7fe3ff'],
+          ['CORN EXTRA TENDER', '#7fe3ff'],
+          [''],
+          ['PRESS START', '#ffd34d'],
+        ])
+      }
+    },
+  })
+</script>

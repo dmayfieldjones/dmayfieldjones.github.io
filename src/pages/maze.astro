@@ -1,0 +1,234 @@
+---
+import GameShell from '../components/GameShell.astro'
+---
+
+<GameShell
+  title="Corn Maze"
+  description="A little retro game: collect the ears before the puppies catch you."
+  keys="Arrows or WASD to run"
+  swipes="Swipe to turn"
+  goal="Pick every ear of corn. Grab a dog biscuit and the puppies turn sweet: catch them for a bonus."
+/>
+
+<script>
+  import {
+    run,
+    rect,
+    text,
+    sprite,
+    panel,
+    jingle,
+    beep,
+    bark,
+    highScore,
+    W,
+  } from '../lib/arcade'
+  import { PALETTE, DANES, person } from '../lib/farmSprites'
+  import { roster, NAMES, COLORS } from '../lib/players'
+  import {
+    MAZE,
+    COLS,
+    TREAT,
+    newField,
+    nextLevel,
+    steer,
+    spot,
+    tick,
+    type Field,
+  } from '../lib/cornMaze'
+
+  const T = 16
+  const TOP = 16
+  const score = highScore('maze-best')
+  let field: Field = newField()
+  let mode: 'title' | 'play' | 'cleared' | 'over' = 'title'
+  let clock = 0
+  let since = 0
+  let note = { text: '', color: '#ffd34d', time: 0 }
+
+  function ready() {
+    if (mode === 'title' || (mode === 'over' && clock - since > 1)) {
+      field = newField(roster().length)
+      mode = 'play'
+      note = { text: 'READY, SET, PICK!', color: '#ffd34d', time: 1.4 }
+      jingle([392, 523, 659, 784])
+    } else if (mode === 'cleared' && clock - since > 1) {
+      nextLevel(field)
+      mode = 'play'
+    }
+  }
+
+  const two = () => field.players.length > 1
+
+  function totals(): [string, string?][] {
+    if (!two()) return [[`SCORE ${field.players[0].score}`]]
+    const names = roster()
+    return field.players.map((p, i) => [
+      `${NAMES[names[i]]} ${p.score}`,
+      COLORS[names[i]],
+    ])
+  }
+
+  function winner(): [string, string] {
+    if (!two()) return ['GAME OVER', '#ff6b6b']
+    const [a, b] = field.players.map(p => p.score)
+    return [
+      a === b ? 'IT’S A TIE!' : `${NAMES[roster()[a > b ? 0 : 1]]} WINS!`,
+      '#7dff8a',
+    ]
+  }
+
+  run({
+    busy: () => mode === 'play',
+    restart: () => {
+      mode = 'title'
+      field = newField(roster().length)
+    },
+    action: ready,
+    tap: ready,
+    direction(dx, dy, player) {
+      if (mode !== 'play') ready()
+      if (mode === 'play') steer(field, player, dx, dy)
+    },
+    update(dt) {
+      clock += dt
+      note.time -= dt
+      if (mode !== 'play') return
+      for (const { player, event } of tick(field, dt)) {
+        const you = field.players[player]
+        const who = roster()[player]
+        score.offer(you.score)
+        if (event === 'ear') beep(660, 0, 0.03)
+        if (event === 'biscuit') jingle([523, 784, 1047])
+        if (event === 'hug') {
+          bark()
+          note = {
+            text: `GOOD PUP! +${200 * you.streak}`,
+            color: COLORS[who],
+            time: 1.2,
+          }
+        }
+        if (event === 'caught') {
+          jingle([330, 262, 196, 131])
+          note = {
+            text: two() ? `KISSES, ${NAMES[who]}!` : 'PUPPY KISSES!',
+            color: COLORS[who],
+            time: 1.5,
+          }
+        }
+        if (event === 'cleared') {
+          mode = 'cleared'
+          since = clock
+          jingle([523, 659, 784, 1047, 1319])
+        }
+      }
+      if (field.over) {
+        mode = 'over'
+        since = clock
+      }
+    },
+    draw() {
+      rect(0, 0, W, 272, '#02030a')
+      MAZE.forEach((row, y) => {
+        for (let x = 0; x < COLS; x++) {
+          const px = x * T
+          const py = TOP + y * T
+          rect(px, py, T, T, '#6b5232') // dirt path
+          if (row[x] === '#') {
+            rect(px, py, T, T, '#24461b')
+            for (const ox of [3, 10]) {
+              rect(px + ox, py + 1, 2, 14, '#3f6e25')
+              rect(px + ox - 2, py + 5, 2, 1, '#588a30')
+              rect(px + ox + 2, py + 10, 2, 1, '#588a30')
+              rect(px + ox - 1, py + 1, 4, 1, '#a89a5a')
+            }
+          }
+          if (field.ears.has(y * COLS + x)) {
+            rect(px + 7, py + 5, 3, 6, '#ffd34d')
+            rect(px + 6, py + 9, 1, 3, '#8bbf4a')
+            rect(px + 10, py + 9, 1, 3, '#8bbf4a')
+          }
+          if (field.biscuits.has(y * COLS + x) && clock % 0.5 < 0.35) {
+            rect(px + 4, py + 7, 8, 3, '#e8b878')
+            for (const [ox, oy] of [
+              [3, 5],
+              [11, 5],
+              [3, 9],
+              [11, 9],
+            ])
+              rect(px + ox, py + oy, 3, 3, '#e8b878')
+          }
+        }
+      })
+
+      const names = roster()
+      field.players.forEach((you, i) => {
+        // blink while safe after being caught
+        if (you.lives <= 0 || (you.safe > 0 && clock % 0.25 < 0.1)) return
+        const me = spot(you)
+        sprite(
+          person(names[i], you.dir.y < 0),
+          me.x * T,
+          TOP + me.y * T,
+          PALETTE,
+          two() ? COLORS[names[i]] : '#02030a',
+        )
+      })
+      field.pups.forEach((pup, i) => {
+        const p = spot(pup)
+        const dane = DANES[i]
+        const sweet = field.treat > 0
+        // sweet puppies glow pink, flickering as the biscuit wears off
+        const fading = field.treat < TREAT * 0.3 && clock % 0.3 < 0.15
+        const rim = sweet && !fading ? '#ff8ac6' : '#e8d8b0'
+        const bounce = pup.wait > 0 ? 0 : Math.floor(clock * 6 + i) % 2
+        sprite(dane.rows, p.x * T, TOP + p.y * T - bounce, dane.colors, rim)
+        if (sweet && !fading)
+          text('♥', p.x * T + 8, TOP + p.y * T - 6, '#ff8ac6')
+      })
+
+      if (two()) {
+        const [a, b] = field.players
+        text(`KAREN ${a.score}`, 3, 4, COLORS.karen, 'left')
+        text(`DUSTIN ${b.score}`, W - 3, 4, COLORS.dustin, 'right')
+        text(`LIVES ${a.lives}`, 3, 260, COLORS.karen, 'left')
+        text(`LIVES ${b.lives}`, W - 3, 260, COLORS.dustin, 'right')
+        text(`F${field.level}`, W / 2, 260, '#cfd8ff')
+      } else {
+        const you = field.players[0]
+        text(`SCORE ${you.score}`, 3, 4, '#fff', 'left')
+        text(`HI ${score.best}`, W - 3, 4, '#ffd34d', 'right')
+        text(`LIVES ${you.lives}`, 3, 260, '#cfd8ff', 'left')
+        text(`FIELD ${field.level}`, W - 3, 260, '#cfd8ff', 'right')
+      }
+
+      if (mode === 'play' && note.time > 0) panel([[note.text, note.color]], 88)
+      if (mode === 'title')
+        panel([
+          ['CORN MAZE', '#ffd34d'],
+          [''],
+          ['PICK EVERY EAR'],
+          ['DODGE THE PUPS'],
+          ['BISCUITS MAKE'],
+          ['THEM SWEET'],
+          [''],
+          ...(two()
+            ? ([
+                ['KAREN: WASD', COLORS.karen],
+                ['DUSTIN: ARROWS', COLORS.dustin],
+              ] as [string, string][])
+            : []),
+          ['PRESS START', '#ffd34d'],
+        ])
+      if (mode === 'cleared')
+        panel([
+          ['FIELD PICKED!', '#7dff8a'],
+          ...totals(),
+          [''],
+          ['PRESS START', '#ffd34d'],
+        ])
+      if (mode === 'over')
+        panel([winner(), ...totals(), [''], ['PRESS START', '#ffd34d']])
+    },
+  })
+</script>

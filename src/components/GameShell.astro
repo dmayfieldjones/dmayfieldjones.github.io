@@ -1,0 +1,36 @@
+---
+import '@fontsource/press-start-2p'
+import BaseLayout from '../layouts/BaseLayout.astro'
+import '../styles/game.css'
+
+interface Props {
+  title: string
+  description: string
+  keys: string
+  swipes: string
+  goal: string
+}
+const { title, description, keys, swipes, goal } = Astro.props
+---
+
+<BaseLayout title={title} description={description} bare bodyClass="hop-page">
+  <main class="hop">
+    <h1>{title.toUpperCase()}</h1>
+    <canvas
+      id="game"
+      width="624"
+      height="816"
+      aria-label={`${title} game board`}></canvas>
+    <div class="buttons">
+      <button type="button" id="player">PLAY: KAREN</button>
+      <button type="button" id="pause">PAUSE</button>
+      <button type="button" id="sound">SOUND ON</button>
+    </div>
+    <p class="keys">{keys} · P pauses · M mutes</p>
+    <p class="keys">Two players: Karen uses WASD, Dustin uses the arrows</p>
+    <p class="swipes">{swipes}</p>
+    <p>{goal}</p>
+    <slot />
+    <a href="/games">← All games</a>
+  </main>
+</BaseLayout>

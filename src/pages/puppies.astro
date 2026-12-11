@@ -1,0 +1,244 @@
+---
+import GameShell from '../components/GameShell.astro'
+---
+
+<GameShell
+  title="Puppy Wrangler"
+  description="A little retro game: lead a line of Great Dane puppies home."
+  keys="Arrows or WASD to walk"
+  swipes="Swipe to turn"
+  goal="Round up puppies and lead them to the barn door. Longer lines score more. Don’t trample the sweet corn!"
+/>
+
+<script>
+  import {
+    run,
+    rect,
+    text,
+    sprite,
+    panel,
+    jingle,
+    beep,
+    bark,
+    highScore,
+    W,
+  } from '../lib/arcade'
+  import { PALETTE, DANES, person } from '../lib/farmSprites'
+  import { roster, NAMES, COLORS } from '../lib/players'
+  import {
+    COLS,
+    ROWS,
+    GATE,
+    newYard,
+    worth,
+    steer,
+    tick,
+    type Yard,
+  } from '../lib/puppyWrangler'
+
+  const T = 16
+  const TOP = 16
+  const score = highScore('puppies-best')
+  let yard: Yard = newYard()
+  let mode: 'title' | 'play' | 'over' = 'title'
+  let clock = 0
+  let note = { text: '', color: '#ffd34d', time: 0 }
+  let overAt = 0
+
+  function start() {
+    yard = newYard(roster().length)
+    mode = 'play'
+    note = { text: 'PICK A DIRECTION', color: '#ffd34d', time: 2 }
+    jingle([392, 523, 659])
+  }
+  const ready = () => {
+    if (mode === 'title' || (mode === 'over' && clock - overAt > 1)) start()
+  }
+
+  const px = (x: number) => x * T
+  const py = (y: number) => TOP + y * T
+
+  function results(): [string, string?][] {
+    const names = roster()
+    if (yard.wranglers.length === 1) {
+      const w = yard.wranglers[0]
+      return [
+        ['GAME OVER', '#ff6b6b'],
+        [`SCORE ${w.score}`],
+        [`${w.home} PUPS HOME`],
+      ]
+    }
+    const [a, b] = yard.wranglers.map(w => w.score)
+    const winner =
+      a === b ? 'IT’S A TIE!' : `${NAMES[names[a > b ? 0 : 1]]} WINS!`
+    return [
+      [winner, '#7dff8a'],
+      ...yard.wranglers.map((w, i): [string, string] => [
+        `${NAMES[names[i]]} ${w.score}`,
+        COLORS[names[i]],
+      ]),
+    ]
+  }
+
+  run({
+    busy: () => mode === 'play',
+    restart: () => {
+      mode = 'title'
+      yard = newYard(roster().length)
+    },
+    action: ready,
+    tap: ready,
+    direction(dx, dy, player) {
+      if (mode === 'play') steer(yard, player, dx, dy)
+      else ready()
+    },
+    update(dt) {
+      clock += dt
+      note.time -= dt
+      if (mode !== 'play') return
+      for (const { player, event } of tick(yard, dt)) {
+        const w = yard.wranglers[player]
+        const who = roster()[player]
+        const two = yard.wranglers.length > 1
+        score.offer(w.score)
+        if (event === 'puppy') beep(880, 0, 0.08)
+        if (event === 'home') {
+          bark()
+          jingle([523, 659, 784, 1047])
+          note = {
+            text: two ? `${NAMES[who]} BANKED!` : `${w.home} PUPS HOME!`,
+            color: COLORS[who],
+            time: 1.5,
+          }
+        }
+        if (event === 'crash') {
+          jingle([330, 262, 196])
+          note = {
+            text: two ? `OOPS, ${NAMES[who]}!` : 'THE PUPS SCATTERED!',
+            color: COLORS[who],
+            time: 1.8,
+          }
+        }
+      }
+      if (yard.over) {
+        mode = 'over'
+        overAt = clock
+      }
+    },
+    draw() {
+      rect(0, 0, W, 272, '#02030a')
+      // the yard
+      for (let y = 0; y < ROWS; y++)
+        for (let x = 0; x < COLS; x++) {
+          rect(px(x), py(y), T, T, (x + y) % 2 ? '#4c8c37' : '#478434')
+          if ((x * 7 + y * 13) % 5 === 0)
+            rect(px(x) + 5, py(y) + 9, 1, 3, '#7ab648')
+        }
+      // barn door
+      const gx = px(GATE.x)
+      rect(gx - 6, py(0) - 2, T + 12, T + 2, '#8c2f24')
+      rect(gx, py(0) + 2, T, T - 2, '#241410')
+      rect(gx - 6, py(0) - 2, T + 12, 2, '#fff')
+      const names = roster()
+      const two = yard.wranglers.length > 1
+      // beside the barn: what each line is worth if it gets home
+      let carrying = false
+      yard.wranglers.forEach((w, i) => {
+        if (w.line.length < 2) return
+        carrying = true
+        const x = i === 0 && two ? gx - 66 : gx + 24
+        rect(x, py(0) + 3, 56, 11, 'rgba(2,3,10,0.8)')
+        text(`+${worth(w)}`, x + 3, py(0) + 5, COLORS[names[i]], 'left')
+      })
+      if (!carrying) text('BARN', gx + 8, py(0) + 5, '#fff')
+      else if (clock % 0.8 < 0.5) text('▲', gx + 8, py(0) + 5, '#ffd34d')
+
+      for (const c of yard.corn) {
+        const x = px(c.x)
+        const y = py(c.y)
+        rect(x + 1, y + 1, 14, 14, '#5a4326')
+        for (const ox of [3, 10]) {
+          rect(x + ox, y + 2, 2, 12, '#4f8a2c')
+          rect(x + ox - 2, y + 6, 3, 1, '#78b53c')
+          rect(x + ox + 2, y + 5, 2, 5, '#e0b02a')
+          rect(x + ox - 1, y + 1, 4, 1, '#d8c77a')
+        }
+      }
+      // loose puppies wiggle
+      yard.loose.forEach((p, i) => {
+        const dane = DANES[p.coat]
+        sprite(
+          dane.rows,
+          px(p.x),
+          py(p.y) - ((clock + i * 0.3) % 0.6 < 0.3 ? 1 : 0),
+          dane.colors,
+          '#e8d8b0',
+        )
+      })
+      yard.wranglers.forEach((w, n) => {
+        if (w.lives <= 0) return
+        // with two, each line wears its owner's color
+        const rim = two ? COLORS[names[n]] : '#e8d8b0'
+        for (let i = w.line.length - 1; i > 0; i--) {
+          const p = w.line[i]
+          const dane = DANES[p.coat]
+          sprite(
+            dane.rows,
+            px(p.x),
+            py(p.y) - ((Math.floor(clock * 6) + i) % 2),
+            dane.colors,
+            rim,
+          )
+        }
+        const head = w.line[0]
+        sprite(
+          person(names[n], w.dir.y < 0),
+          px(head.x),
+          py(head.y),
+          PALETTE,
+          two ? COLORS[names[n]] : '#02030a',
+        )
+      })
+
+      if (two) {
+        const [a, b] = yard.wranglers
+        text(`KAREN ${a.score}`, 3, 4, COLORS.karen, 'left')
+        text(`DUSTIN ${b.score}`, W - 3, 4, COLORS.dustin, 'right')
+        text(`LIVES ${a.lives}`, 3, 260, COLORS.karen, 'left')
+        text(`LIVES ${b.lives}`, W - 3, 260, COLORS.dustin, 'right')
+      } else {
+        const w = yard.wranglers[0]
+        text(`SCORE ${w.score}`, 3, 4, '#fff', 'left')
+        text(`HI ${score.best}`, W - 3, 4, '#ffd34d', 'right')
+        text(`LIVES ${w.lives}`, 3, 260, '#cfd8ff', 'left')
+        text(
+          `LINE ${w.line.length - 1}  HOME ${w.home}`,
+          W - 3,
+          260,
+          '#cfd8ff',
+          'right',
+        )
+      }
+
+      if (mode === 'play' && note.time > 0) panel([[note.text, note.color]], 72)
+      if (mode === 'title')
+        panel([
+          ['PUPPY WRANGLER', '#ffd34d'],
+          [''],
+          ['ROUND UP THE PUPS'],
+          ['LEAD THEM TO'],
+          ['THE BARN DOOR'],
+          [''],
+          ...(two
+            ? ([
+                ['KAREN: WASD', COLORS.karen],
+                ['DUSTIN: ARROWS', COLORS.dustin],
+              ] as [string, string][])
+            : []),
+          ['PRESS START', '#ffd34d'],
+        ])
+      if (mode === 'over')
+        panel([...results(), [''], ['PRESS START', '#ffd34d']])
+    },
+  })
+</script>

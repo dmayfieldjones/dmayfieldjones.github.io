@@ -18,6 +18,7 @@ import '../styles/game.css'
       height="1008"
       aria-label="Cave Dive game board"></canvas>
     <div class="buttons">
+      <button type="button" id="player">PLAY: KAREN</button>
       <button type="button" id="turn">TURN</button>
       <button type="button" id="arrow">ARROW</button>
       <button type="button" id="pause">PAUSE</button>
@@ -26,6 +27,10 @@ import '../styles/game.css'
     <p class="keys">
       Arrow keys or WASD to swim · E clips a line arrow · T turns · P pauses · M
       mutes
+    </p>
+    <p class="keys">
+      Two players: Karen swims with WASD, Dustin with the arrows. Whoever leads
+      is in control.
     </p>
     <p class="swipes">Swipe and hold to swim</p>
     <p>Find and photograph what’s down there, then follow your line out.</p>
@@ -56,6 +61,7 @@ import '../styles/game.css'
 
 <script>
   import { DIVER_KAREN, DIVER_DUSTIN, DIVER_COLORS } from '../lib/diverSprites'
+  import { current, keyPlayer, playerButton } from '../lib/players'
   import {
     SIZE,
     FULL,
@@ -563,6 +569,11 @@ import '../styles/game.css'
       dive.find.shot ? '#7dff8a' : '#ffd34d',
       'left',
     )
+    if (current() === 'both' && !warned) {
+      const keys = dive.leader === 'karen' ? 'WASD' : 'ARROWS'
+      text('KEYS:', col, MAP_Y + 72, '#cfd8ff', 'left')
+      text(keys, col, MAP_Y + 83, '#fff', 'left')
+    }
     if (warned) {
       text(
         dive.turned ? 'HEADING' : 'THIRDS!',
@@ -626,6 +637,21 @@ import '../styles/game.css'
   }
 
   // --- input ------------------------------------------------------------
+  const lead = () => {
+    const setting = current()
+    if (setting !== 'both') choice = setting
+  }
+  playerButton(() => {
+    lead()
+    mode = 'title'
+    held = undefined
+  })
+  lead()
+  /** With two playing, only the diver in front steers. */
+  const steers = (key: string) =>
+    current() !== 'both' ||
+    mode !== 'play' ||
+    (keyPlayer(key) === 0 ? 'karen' : 'dustin') === dive.leader
   const turnButton = document.getElementById('turn')!
   const arrowButton = document.getElementById('arrow')!
   function doArrow() {
@@ -693,6 +719,7 @@ import '../styles/game.css'
       choice = choice === 'karen' ? 'dustin' : 'karen'
       return
     }
+    if (!steers(k)) return
     heldKey = k
     heldFor = 0
     press(...dir)
