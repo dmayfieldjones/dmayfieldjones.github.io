@@ -300,6 +300,22 @@
       "website": "https://makernetwork.web.illinois.edu/",
       "specialties": ["Sustainability", "Plastic recycling", "Campus resource connection"],
       "projects": ["Precious Plastics initiative", "Acrylic waste recycling sheet press"]
+    },
+    {
+      "id": "bardeen-hardware-lab",
+      "name": "Bardeen Hardware Lab",
+      "category": "Student Organization",
+      "type": "Nonprofit Student Makerspace",
+      "address": "University of Illinois Urbana-Champaign, Urbana, IL",
+      "description": "Nonprofit makerspace at UIUC for students working on ambitious hardware projects and the companies built around them. Founding members are building drones, rockets, robots, and other advanced hardware",
+      "target_audience": "UIUC students building ambitious hardware: robots, vehicles, aircraft, sensors, and hardware startups",
+      "access_model": "Student membership by interest form; currently recruiting founding members. Sponsors (funding, equipment, materials, mentorship) welcome",
+      "mission": "Give UIUC students a place to build ambitious hardware projects and companies",
+      "website": "https://bardeen.org/",
+      "contact": {
+        "phone": "(650) 388-0271"
+      },
+      "specialties": ["Drones and UAVs", "Rockets and propulsion", "Robotics", "Autonomous vehicles", "Hardware startups"]
     }
   ],
   "library_makerspaces": [
