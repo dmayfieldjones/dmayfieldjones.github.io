@@ -1,7 +1,7 @@
 {
   "title": "Connecting Makerspaces Across Central Illinois - UIUC Focus",
   "description": "Comprehensive list of makerspaces, machine shops, and maker organizations for entrepreneurs and makers at the University of Illinois Urbana-Champaign and surrounding area",
-  "lastUpdated": "2026-10-07",
+  "lastUpdated": "2026-12-16",
   "makerspaces": [
     {
       "id": "siebel-center-shop",
@@ -364,6 +364,44 @@
       "hours": "Afternoon hours when Lewis Auditorium not otherwise occupied",
       "specialties": ["Teen engagement", "Peer instruction", "Flexible programming"],
       "partnerships": ["Champaign-Urbana Community Fab Lab", "Makerspace Urbana", "Urbana Middle School"]
+    },
+    {
+      "id": "normal-tinker-studio",
+      "name": "Tinker Studio at Normal Public Library",
+      "category": "Library Makerspace",
+      "type": "Public Library Makerspace",
+      "address": "206 W. College Ave., Normal, IL 61761",
+      "description": "Do-it-yourself space to learn new skills and explore creativity, with appointments, equipment reservations and drop-in hours",
+      "facilities": ["3D printers", "Laser cutter/engraver (60W CO2)", "Cricut cutting machines", "Die cutters", "Button makers", "Dremel", "Embroidery machine", "Sewing machines", "Heat press and mug press", "Sublimation printer"],
+      "target_audience": "All ages; under 12 must be accompanied by an adult",
+      "access_model": "Free equipment use with a signed liability waiver; some materials and blanks for purchase",
+      "mission": "Help people learn new skills and explore their creativity",
+      "website": "https://www.normalpl.org/tinker-studio",
+      "hours": "Tue 2-6pm; Wed 3-7pm; Fri-Sat 10am-2pm",
+      "contact": {
+        "phone": "309-452-1757",
+        "email": "ask@normalpl.org"
+      },
+      "specialties": ["3D printing", "Laser cutting", "Sewing and embroidery", "Crafting"]
+    },
+    {
+      "id": "bloomington-public-library",
+      "name": "Bloomington Public Library Makerspace",
+      "category": "Library Makerspace",
+      "type": "Public Library Makerspace",
+      "address": "205 E. Olive Street, Bloomington, IL 61704",
+      "description": "Public library offering free fabrication and digital media equipment, with free classes in Python, Raspberry Pi, Arduino, 3D printing and robotics",
+      "facilities": ["3D printers (including multicolor and resin)", "Laser cutter", "Sublimation printer", "Cricut", "Embroidery and sewing machines", "T-shirt press", "Green screens and photo boxes", "VR equipment", "Digital preservation studio"],
+      "target_audience": "Community members; equipment training for ages 12 and up",
+      "access_model": "Free equipment (bring your own consumables); free training required for some machines",
+      "mission": "Give the community access to making and digital media tools",
+      "website": "https://www.bloomingtonlibrary.org",
+      "hours": "Library hours: Mon-Thu 9am-9pm; Fri-Sat 9am-5pm; Sun 1-5pm",
+      "contact": {
+        "phone": "309-590-6136",
+        "email": "oliviab@bloomingtonlibrary.org"
+      },
+      "specialties": ["3D printing", "Laser cutting", "Digital media", "Coding and robotics classes"]
     }
   ],
   "machine_shops": [
@@ -909,6 +947,39 @@
         "Named after Ellen (Reid) '68 and Dave Petrick '67",
         "Focus on 'do well, do good' entrepreneurship"
       ]
+    },
+    {
+      "id": "macon-makewell",
+      "name": "Macon Makewell (formerly ThinkWell Makerspace)",
+      "category": "Regional Makerspace",
+      "type": "Community Makerspace",
+      "address": "The Hub, 120 N. Franklin, Decatur, IL",
+      "description": "Community makerspace of nearly 12,000 square feet in downtown Decatur, sharing a building with the Decatur Public Library",
+      "facilities": ["3D printing", "CO2 laser cutting and engraving", "CNC routing", "Sewing", "Screen printing", "Heat presses", "Stained glass", "Electronics"],
+      "target_audience": "People of all ages",
+      "access_model": "See website for classes and access",
+      "mission": "Open access to tools, learning and creative community so people of all ages can make, grow and contribute",
+      "website": "https://maconmakewell.org/",
+      "specialties": ["Digital fabrication", "Textiles", "Stained glass", "Electronics"]
+    },
+    {
+      "id": "wbrp-tool-library",
+      "name": "West Bloomington Tool Library and Workshop Space",
+      "category": "Regional Makerspace",
+      "type": "Tool Library and Community Workshop",
+      "address": "724 W. Washington St, Bloomington, IL 61701",
+      "description": "Low-cost tool lending program with a shared workshop space, volunteer help and public classes",
+      "facilities": ["Table saw", "Sliding compound miter saw", "Drill press", "Band saw", "Planer", "Drum sander", "Tool lending (hand, power, yard and kitchen tools)"],
+      "target_audience": "Bloomington-Normal residents 18 and older",
+      "access_model": "Annual donation membership (suggested $35; workshop $5 per visit) or Premier at $50+ with unlimited workshop access",
+      "mission": "Make home improvement, repair and yard projects easier and more affordable",
+      "website": "https://www.westbloomington.org/tool-library",
+      "hours": "Tue 11:30am-4pm; Thu 4-7pm; Sat 9am-1pm",
+      "contact": {
+        "phone": "309-829-1200",
+        "email": "info@westbloomington.org"
+      },
+      "specialties": ["Woodworking", "Home repair", "Tool lending"]
     }
   ]
 }
