@@ -280,6 +280,19 @@
         "email": "champaignwoodworkersclub@gmail.com"
       },
       "specialties": ["Woodworking", "Woodturning", "Digital woodworking (CNC and laser)"]
+    },
+    {
+      "id": "christopher-extension-center-makerspace",
+      "name": "Doris Kelley Christopher Illinois Extension Center Maker Space (Coming Soon)",
+      "category": "University Makerspace",
+      "type": "Coming Soon",
+      "address": "University of Illinois Arboretum, Urbana, IL",
+      "description": "Coming soon: a maker space in the new Illinois Extension center, alongside a media studio and discovery kitchen. Building completion is anticipated in Spring 2027, with a grand opening celebration planned for Summer/Fall 2027. Equipment and public access details have not been announced",
+      "target_audience": "Details to be announced",
+      "access_model": "Not yet open",
+      "mission": "Support hands-on learning through Illinois Extension programs",
+      "website": "https://extension.illinois.edu/global/christopher-extension-center",
+      "specialties": ["Hands-on learning", "Extension programs"]
     }
   ],
   "student_organizations": [
