@@ -1,0 +1,255 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import '@fontsource/press-start-2p'
+import '../styles/dustin.css'
+import CourseExplorer from '../islands/dustin/CourseExplorer'
+import { courses, fmtCredits, groupCourses, schoolShort, subjectTotals, termLabel } from '../lib/coursework'
+
+const keywords = [
+  'Dustin Mayfield-Jones',
+  'plant biology',
+  'photosynthesis',
+  'stomata',
+  'plant phenotyping',
+  'machine learning',
+  'deep learning',
+  'maize genetics',
+  'genomics',
+  'Carl R. Woese Institute for Genomic Biology',
+  'Donald Danforth Plant Science Center',
+]
+
+const scholar = 'https://scholar.google.com/citations?user=MkPrBuoAAAAJ&hl=en'
+const orcid = 'https://orcid.org/0000-0002-2949-7044'
+
+const areas = [
+  {
+    kicker: 'PHOTOSYNTHESIS & STOMATA',
+    text: 'As an Illinois Distinguished Fellow at the Carl R. Woese Institute for Genomic Biology (2017–2021), Dustin hired and led a team of biologists and computer scientists running field experiments with LI-COR 6800 photosynthesis systems and rhizotron imaging. Part of that work integrated live confocal microscopy with leaf gas exchange and environmental control (Crawford et al. 2025).',
+  },
+  {
+    kicker: 'MACHINE LEARNING',
+    text: 'He co-developed published phenotyping methods that pair microscopy and gas exchange with machine-learning image analysis, including a deep learning instance segmentation pipeline for leaf surface images, and optical topometry with machine learning to phenotype stomatal patterning for maize QTL mapping (Xie et al. 2021). He has also worked with RGB, hyperspectral and thermal imaging from drones and aircraft.',
+  },
+  {
+    kicker: 'GENOMICS & EVOLUTION',
+    text: 'His genomics work includes Illumina sequencing workflows, plastid genome assembly (Wysocki et al. 2014), QTL mapping and phylogenomics, and a first-author review of how polyploidy plays out over different evolutionary time scales (2013). At the Donald Danforth Plant Science Center he managed DNA sequencing operations and was part of the team behind the maize W22 genome (Nature Genetics, 2018).',
+  },
+  {
+    kicker: 'AUTOMATION & LABS',
+    text: 'At the Danforth Center he programmed liquid-handling robots and co-invented a scalable robot for controlled greenhouse watering experiments. He has since run labs for startups, and today he manages the shared Makerspace and Biotech Lab for more than 60 deep-tech companies at the University of Illinois Research Park.',
+  },
+]
+
+const pubs = [
+  {
+    authors: 'Crawford JD, <b>Mayfield-Jones D</b>, Fried GA, Hernandez N, Leakey ADB',
+    year: 2025,
+    title: 'Stomata in-sight: integrating live confocal microscopy with leaf gas exchange and environmental control.',
+    venue: 'Plant Physiology 199(4): kiaf600',
+  },
+  {
+    authors: 'Xie J, Fernandes SB, <b>Mayfield-Jones D</b>, Erice G, Choi M, Lipka AE, Leakey ADB',
+    year: 2021,
+    title: 'Optical topometry and machine learning to rapidly phenotype stomatal patterning traits for maize QTL mapping.',
+    venue: 'Plant Physiology 187: 1462–1480',
+  },
+  {
+    authors: 'Springer NM, et al. (incl. <b>Mayfield-Jones D</b>)',
+    year: 2018,
+    title: 'The maize W22 genome provides a foundation for functional genomics and transposon biology.',
+    venue: 'Nature Genetics 50: 1282–1288',
+  },
+  {
+    authors: '<b>Mayfield-Jones D</b>, Washburn JD, Arias T, Edger PP, Pires JC, Conant GC',
+    year: 2013,
+    title: 'Watching the grin fade: tracing the effects of polyploidy on different evolutionary time scales.',
+    venue: 'Seminars in Cell & Developmental Biology 24: 320–331',
+  },
+]
+
+const schools = [
+  {
+    name: 'University of Illinois Urbana-Champaign',
+    result: 'Doctoral study in Plant Biology',
+    dates: '2017–2021',
+    details: ['Degree not completed', 'Illinois Distinguished Fellow'],
+  },
+  {
+    name: 'University of Missouri-Columbia',
+    result: "Master's, Biological Sciences",
+    dates: 'Fall 2010 – May 2014',
+    details: ['GPA 4.00', 'Life Science Fellow', 'NIH T32 trainee'],
+  },
+  {
+    name: 'Truman State University',
+    result: 'B.S., Biology, minor in Philosophy & Religion',
+    dates: 'Fall 2005 – Dec. 2009',
+    details: ['Summa cum laude', 'GPA 3.91', 'Phi Kappa Phi', "President's Recognition"],
+  },
+]
+
+// The plain list below the explorer: every course, grouped by subject, readable without JavaScript
+const bySubject = subjectTotals().map(t => ({
+  ...t,
+  rows: groupCourses(courses.filter(c => c.subject === t.subject)),
+}))
+---
+
+<BaseLayout
+  title="Dustin Mayfield-Jones | Research & Education"
+  description="Dustin Mayfield-Jones is a scientist and lab manager: about 15 years in science, mostly plant research, from genome sequencing to machine-learning phenotyping, and now labs and shared facilities for startups. Research, publications, education and coursework."
+  keywords={keywords}
+  image="https://mayfieldjones.com/img/logo.png"
+  canonical="https://mayfieldjones.com/dustin"
+  bare
+>
+  <main class="bg">
+    <header class="inner">
+      <p class="kicker">RESEARCH &amp; EDUCATION</p>
+      <h1>Dustin Mayfield-Jones</h1>
+      <p class="lede">
+        <strong>Scientist and lab manager.</strong> Dustin spent about 15 years in science, most of it in plant
+        research, from sequencing genomes to building machine-learning tools that measure leaves, and now runs
+        labs and shared facilities for startups at the University of Illinois Research Park.
+      </p>
+      <ul class="stats">
+        <li><strong>14</strong> peer-reviewed papers</li>
+        <li>nearly <strong>1,400</strong> citations</li>
+      </ul>
+    </header>
+
+    <section class="inner" aria-labelledby="research">
+      <h2 id="research" class="kicker">RESEARCH</h2>
+      <article class="card current">
+        <h3 class="kicker">NOW · DOG GENOMICS</h3>
+        <p>
+          With bioinformatician Colin Diesh (UC Berkeley), Dustin is working on open tools for
+          exploring Great Dane genetics and the breed's population history, starting with a Great Dane
+          genome explorer built on JBrowse 2.
+        </p>
+        <p>
+          <a href="https://7sistersgreatdanes.com/GreatDaneGenomeBrowser" target="_blank" rel="noopener noreferrer"
+            >Great Dane genome explorer ↗</a
+          >
+        </p>
+      </article>
+      <div class="grid">
+        {
+          areas.map(a => (
+            <article class="card">
+              <h3 class="kicker">{a.kicker}</h3>
+              <p>{a.text}</p>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="inner" aria-labelledby="people">
+      <h2 id="people" class="kicker">BEYOND THE LAB</h2>
+      <div class="card">
+        <ul class="plain">
+          <li>
+            Co-founded <a href="/hab">HAB.education</a> (2014–2017), a program that used
+            high-altitude balloon flights to teach students coding and STEAM.
+          </li>
+          <li>
+            Keeps the <a href="/maker">Central Illinois maker network</a> directory of makerspaces,
+            machine shops and startup software up to date.
+          </li>
+          <li>
+            Teaches Power-Up workshops for startup tenants, such as 3D scanning, and mentors in the
+            Lyons Township High School STEM Research Mentor Program.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="inner" aria-labelledby="pubs">
+      <h2 id="pubs" class="kicker">SELECTED PUBLICATIONS</h2>
+      <ol class="card pubs">
+        {
+          pubs.map(p => (
+            <li>
+              <span set:html={p.authors} /> ({p.year}). {p.title} <i>{p.venue}</i>.
+            </li>
+          ))
+        }
+      </ol>
+      <p class="links">
+        <a href={scholar} target="_blank" rel="noopener noreferrer">Google Scholar ↗</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID ↗</a>
+      </p>
+      <p class="muted">
+        Peer reviewer for <i>Plant Physiology</i>, <i>The Plant Cell</i>, <i>Plant, Cell &amp; Environment</i>{' '}
+        and <i>Advances in Agriculture</i>.
+      </p>
+    </section>
+
+    <section class="inner" aria-labelledby="education">
+      <h2 id="education" class="kicker">EDUCATION</h2>
+      <div class="schools">
+        {
+          schools.map(s => (
+            <article class="card school">
+              <div class="school-head">
+                <h3>{s.name}</h3>
+                <p class="dates">{s.dates}</p>
+              </div>
+              <p class="result">{s.result}</p>
+              <ul class="tags">
+                {s.details.map(d => (
+                  <li>{d}</li>
+                ))}
+              </ul>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="inner" aria-labelledby="coursework">
+      <h2 id="coursework" class="kicker">COURSEWORK</h2>
+      <details class="card more">
+        <summary>Browse coursework <span class="muted">· college and graduate courses by subject and school</span></summary>
+        <p class="sub">
+          Pick a subject to see its courses. Research and seminar courses that ran term after term are
+          grouped into one line.
+        </p>
+        <CourseExplorer client:visible />
+
+        <details class="all">
+          <summary>All coursework as a list</summary>
+          {
+            bySubject.map(t => (
+              <section>
+                <h3>
+                  {t.subject} <span class="muted">· {fmtCredits(t.credits)} credits</span>
+                </h3>
+                <ul>
+                  {t.rows.map(r => (
+                    <li>
+                      {r.title} <span class="muted">({r.code}, {schoolShort[r.school]}, {termLabel(r.terms)})</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </details>
+      </details>
+    </section>
+
+    <footer class="inner center">
+      <p class="kicker">CONTACT</p>
+      <p>
+        <a href="mailto:dustin@mayfieldjones.com">email</a>
+        <span class="dot" aria-hidden="true">·</span>
+        <a href="https://github.com/dmayfieldjones" target="_blank" rel="noopener noreferrer">github</a>
+      </p>
+      <p><a class="back" href="/about">▲ BACK TO ABOUT</a></p>
+    </footer>
+  </main>
+</BaseLayout>

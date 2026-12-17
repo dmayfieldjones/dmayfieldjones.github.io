@@ -1,0 +1,803 @@
+{
+  "schools": {
+    "uiuc": "University of Illinois Urbana-Champaign",
+    "umsl": "University of Missouri-St. Louis",
+    "umc": "University of Missouri-Columbia",
+    "tsu": "Truman State University"
+  },
+  "courses": [
+    {
+      "code": "BIOL 107",
+      "title": "Introductory Biology I w/Lab",
+      "credits": 4.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 145",
+      "title": "Freshman Biology Seminar",
+      "credits": 1.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Seminar"
+    },
+    {
+      "code": "COMM 170",
+      "title": "Public Speaking",
+      "credits": 3.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Language Arts"
+    },
+    {
+      "code": "ENG 266",
+      "title": "Am Lit: Environmental Writing",
+      "credits": 3.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Language Arts"
+    },
+    {
+      "code": "INDV 101",
+      "title": "Truman Week",
+      "credits": 1.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "PHRE 185",
+      "title": "Exploring Religions",
+      "credits": 3.0,
+      "term": "Fall 2005",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "BIOL 108",
+      "title": "Introductory Biology II w/Lab",
+      "credits": 4.0,
+      "term": "Spring 2006",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "CHEM 120",
+      "title": "Chemical Principles I with Lab",
+      "credits": 5.0,
+      "term": "Spring 2006",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "SOAN 191",
+      "title": "Anthropological Inquiry",
+      "credits": 3.0,
+      "term": "Spring 2006",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "SPAN 101",
+      "title": "Elementary Spanish I",
+      "credits": 3.0,
+      "term": "Spring 2006",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "CHEM 121",
+      "title": "Chemical Principles II w/Lab",
+      "credits": 5.0,
+      "term": "Summer 2006",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "BIOL 200",
+      "title": "Cell Biology with Lab",
+      "credits": 4.0,
+      "term": "Fall 2006",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "PHRE 365",
+      "title": "Methods & Theory in Religious Studies",
+      "credits": 3.0,
+      "term": "Fall 2006",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "PHYS 185",
+      "title": "College Physics I with Lab",
+      "credits": 4.0,
+      "term": "Fall 2006",
+      "school": "tsu",
+      "subject": "Physics"
+    },
+    {
+      "code": "SOAN 554",
+      "title": "Ind Studies: Medical Anthropology",
+      "credits": 2.0,
+      "term": "Fall 2006",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "SPAN 102",
+      "title": "Elementary Spanish II",
+      "credits": 3.0,
+      "term": "Fall 2006",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "BIOL 300",
+      "title": "Genetics with Lab",
+      "credits": 4.0,
+      "term": "Spring 2007",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "CHEM 329",
+      "title": "Organic Chemistry I",
+      "credits": 3.0,
+      "term": "Spring 2007",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "INDV 151",
+      "title": "Film, Food and Discussion",
+      "credits": 1.0,
+      "term": "Spring 2007",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "LIB 111",
+      "title": "Use of Information Resources",
+      "credits": 1.0,
+      "term": "Spring 2007",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "PHRE 186",
+      "title": "Introduction to Philosophy",
+      "credits": 3.0,
+      "term": "Spring 2007",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "CHEM 331",
+      "title": "Organic Chemistry II",
+      "credits": 3.0,
+      "term": "Summer 2007",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "BIOL 314",
+      "title": "Plant Taxonomy with Lab",
+      "credits": 4.0,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 518",
+      "title": "Adv Topics: Eukaryotic Molecular Genetics",
+      "credits": 4.0,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "HIST 298",
+      "title": "American Institutional History",
+      "credits": 1.0,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "HLTH 195",
+      "title": "Lifetime Health & Fitness",
+      "credits": 1.5,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "HLTH 196",
+      "title": "Soccer",
+      "credits": 0.5,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "JINS 338",
+      "title": "Race & Ethnicity: Latino Health Care",
+      "credits": 3.0,
+      "term": "Fall 2007",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "BIOL 405",
+      "title": "Plant Physiology with Lab",
+      "credits": 4.0,
+      "term": "Spring 2008",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 518",
+      "title": "Advanced Topics: Cancer Biology",
+      "credits": 3.0,
+      "term": "Spring 2008",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "CHEM 333",
+      "title": "Organic Chemistry Lab",
+      "credits": 2.0,
+      "term": "Spring 2008",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "MUSI 207",
+      "title": "Perspectives in Music: Jazz & American Experience",
+      "credits": 3.0,
+      "term": "Spring 2008",
+      "school": "tsu",
+      "subject": "Fine Arts & Music"
+    },
+    {
+      "code": "PHRE 344",
+      "title": "Psychology and Religion",
+      "credits": 3.0,
+      "term": "Spring 2008",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "BIOL 301",
+      "title": "Intro to Ecology with Lab",
+      "credits": 4.0,
+      "term": "Fall 2008",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 503",
+      "title": "Evolutionary Biology",
+      "credits": 3.0,
+      "term": "Fall 2008",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "HIST 392",
+      "title": "Mexican History",
+      "credits": 3.0,
+      "term": "Fall 2008",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "PHRE 386",
+      "title": "Ethics and Emotions",
+      "credits": 3.0,
+      "term": "Fall 2008",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "STAT 190",
+      "title": "Basic Statistics",
+      "credits": 3.0,
+      "term": "Fall 2008",
+      "school": "tsu",
+      "subject": "Mathematics & Statistics"
+    },
+    {
+      "code": "BIOL 444",
+      "title": "Ind Studies: Plant Developmental Biology",
+      "credits": 2.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 518",
+      "title": "Advanced Topics: Bioinformatics",
+      "credits": 3.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Biology"
+    },
+    {
+      "code": "BIOL 545",
+      "title": "Senior Biology Seminar",
+      "credits": 1.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Seminar"
+    },
+    {
+      "code": "PHRE 337",
+      "title": "History of Philosophy II (Modern)",
+      "credits": 3.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Philosophy & Religion"
+    },
+    {
+      "code": "PHYS 186",
+      "title": "College Physics II with Lab",
+      "credits": 4.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Physics"
+    },
+    {
+      "code": "SPAN 201",
+      "title": "Intermediate Spanish I",
+      "credits": 3.0,
+      "term": "Spring 2009",
+      "school": "tsu",
+      "subject": "Latin America & Global Studies"
+    },
+    {
+      "code": "CHEM 421",
+      "title": "Biochemistry with Lab",
+      "credits": 4.0,
+      "term": "Fall 2009",
+      "school": "tsu",
+      "subject": "Chemistry"
+    },
+    {
+      "code": "CS 170",
+      "title": "Intro to Computer Science I",
+      "credits": 3.0,
+      "term": "Fall 2009",
+      "school": "tsu",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "IDSM 350",
+      "title": "SIC Preceptor: Ethics of Food",
+      "credits": 3.0,
+      "term": "Fall 2009",
+      "school": "tsu",
+      "subject": "Other"
+    },
+    {
+      "code": "Bio Sc 4950H",
+      "title": "Honors Research in Biology",
+      "credits": 1.0,
+      "term": "Summer 2008",
+      "school": "umc",
+      "subject": "Research",
+      "note": "Taken while a Truman State undergraduate"
+    },
+    {
+      "code": "Bio Sc 7002",
+      "title": "Topics in Biol Sci: Molecular Evolution",
+      "credits": 3.0,
+      "term": "Fall 2010",
+      "school": "umc",
+      "subject": "Biology"
+    },
+    {
+      "code": "Bio Sc 7990",
+      "title": "Research",
+      "credits": 3.0,
+      "term": "Fall 2010",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Fall 2010",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8187",
+      "title": "Seminar: Phylogenetics",
+      "credits": 1.0,
+      "term": "Fall 2010",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8187",
+      "title": "Seminar: Life Science",
+      "credits": 1.0,
+      "term": "Fall 2010",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 7990",
+      "title": "Research",
+      "credits": 3.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Bio Sc 8060",
+      "title": "Ethical Conduct of Research",
+      "credits": 1.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Other"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8187",
+      "title": "Seminar: Phylogenetics",
+      "credits": 1.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8505",
+      "title": "Intro to Plant Stress Biology",
+      "credits": 2.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Biology"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Spring 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 4.0,
+      "term": "Summer 2011",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Fall 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8187",
+      "title": "Seminar: Phylogenetics",
+      "credits": 1.0,
+      "term": "Fall 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8300",
+      "title": "Advanced Plant Genetics",
+      "credits": 3.0,
+      "term": "Fall 2011",
+      "school": "umc",
+      "subject": "Biology"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 3.0,
+      "term": "Fall 2011",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Fall 2011",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Spring 2012",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8187",
+      "title": "Seminar: Phylogenetics",
+      "credits": 1.0,
+      "term": "Spring 2012",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 3.0,
+      "term": "Spring 2012",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Spring 2012",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Infoinst 7005",
+      "title": "Bioinformatics Tools",
+      "credits": 3.0,
+      "term": "Spring 2012",
+      "school": "umc",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 4.0,
+      "term": "Summer 2012",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Fall 2012",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 7.0,
+      "term": "Fall 2012",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Fall 2012",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Spring 2013",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 7.0,
+      "term": "Spring 2013",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Spring 2013",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 4.0,
+      "term": "Summer 2013",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Bio Sc 8087",
+      "title": "Seminar in Biological Sciences",
+      "credits": 1.0,
+      "term": "Fall 2013",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "Bio Sc 9090",
+      "title": "Research in Biological Sciences",
+      "credits": 7.0,
+      "term": "Fall 2013",
+      "school": "umc",
+      "subject": "Research"
+    },
+    {
+      "code": "Biochm 9087",
+      "title": "Seminar in Biochemistry",
+      "credits": 1.0,
+      "term": "Fall 2013",
+      "school": "umc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "CS 2250",
+      "title": "Programming and Data Structures",
+      "credits": 3.0,
+      "term": "Fall 2015",
+      "school": "umsl",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "BIOP 432",
+      "title": "Photosynthesis",
+      "credits": 3.0,
+      "term": "Fall 2017",
+      "school": "uiuc",
+      "subject": "Biology"
+    },
+    {
+      "code": "IB 546",
+      "title": "Intro to Graduate Studies",
+      "credits": 1.0,
+      "term": "Fall 2017",
+      "school": "uiuc",
+      "subject": "Seminar"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 4.0,
+      "term": "Fall 2017",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "CPSC 440",
+      "title": "Applied Statistical Methods I",
+      "credits": 4.0,
+      "term": "Spring 2018",
+      "school": "uiuc",
+      "subject": "Mathematics & Statistics"
+    },
+    {
+      "code": "IB 440",
+      "title": "Plants and Global Change",
+      "credits": 3.0,
+      "term": "Spring 2018",
+      "school": "uiuc",
+      "subject": "Biology"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 5.0,
+      "term": "Spring 2018",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "CSE 402",
+      "title": "Parallel Programming: Sci & Engineering",
+      "credits": 4.0,
+      "term": "Fall 2018",
+      "school": "uiuc",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "CSE 542",
+      "title": "Statistical Learning",
+      "credits": 4.0,
+      "term": "Fall 2018",
+      "school": "uiuc",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "ECE 418",
+      "title": "Image & Video Processing",
+      "credits": 4.0,
+      "term": "Spring 2019",
+      "school": "uiuc",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 8.0,
+      "term": "Spring 2019",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "CSE 408",
+      "title": "Applied Parallel Programming",
+      "credits": 4.0,
+      "term": "Fall 2019",
+      "school": "uiuc",
+      "subject": "Computer Science"
+    },
+    {
+      "code": "IB 494",
+      "title": "Theoretical Biology + Models",
+      "credits": 4.0,
+      "term": "Fall 2019",
+      "school": "uiuc",
+      "subject": "Biology"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 4.0,
+      "term": "Fall 2019",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 8.0,
+      "term": "Spring 2020",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 2.0,
+      "term": "Summer 2020",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 12.0,
+      "term": "Fall 2020",
+      "school": "uiuc",
+      "subject": "Research"
+    },
+    {
+      "code": "IB 590",
+      "title": "Individual Topics (Research)",
+      "credits": 2.0,
+      "term": "Summer 2021",
+      "school": "uiuc",
+      "subject": "Research"
+    }
+  ]
+}
