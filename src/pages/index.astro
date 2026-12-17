@@ -42,12 +42,11 @@ const PEAK_FT = 109113
   image="https://mayfieldjones.com/img/logo.png"
   canonical="https://mayfieldjones.com"
   bare
-  bodyClass="retro"
 >
-  <!-- 16-bit mode is the default; drop it before first paint for visitors who switched it off -->
+  <!-- 16-bit mode is opt-in; turn it on before first paint for visitors who switched it on -->
   <script is:inline>
     try {
-      if (localStorage.getItem('retro') === '0') document.body.classList.remove('retro')
+      if (localStorage.getItem('retro') === '1') document.body.classList.add('retro')
     } catch {
       /* storage blocked: stay in the default mode */
     }
@@ -2099,7 +2098,7 @@ const PEAK_FT = 109113
   // ── 16-bit mode: a visible switch, remembered between visits ──
   const modeBtn = document.getElementById('mode-toggle')!
   const modeState = document.getElementById('mode-state')!
-  // On by default (the server renders <body class="retro">); a visitor's "off" is remembered.
+  // Off by default; a visitor's "on" is remembered.
   function setRetro(on: boolean) {
     document.body.classList.toggle('retro', on)
     modeBtn.setAttribute('aria-pressed', String(on))
