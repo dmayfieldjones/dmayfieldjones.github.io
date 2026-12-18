@@ -171,6 +171,26 @@ const bySubject = subjectTotals().map(t => ({
             >Great Dane genome explorer ↗</a
           >
         </p>
+        <details class="galaxy">
+          <summary>▶ Watch the Great Dane Galaxy</summary>
+          <video
+            controls
+            muted
+            loop
+            playsinline
+            preload="none"
+            poster="https://7sistersgreatdanes.com/img/galaxy-home-poster.jpg"
+            src="https://7sistersgreatdanes.com/video/galaxy-home.mp4"
+            aria-label="An animated map of the Great Dane breed: dots appear year by year, the largest family groups light up in turn, and one dog's family tree is traced across the map"
+          ></video>
+          <p class="muted">
+            Every dot is a Great Dane, placed by how closely related it is to the others and lit in the
+            year it was born.{' '}
+            <a href="https://7sistersgreatdanes.com/GreatDaneGalaxy" target="_blank" rel="noopener noreferrer"
+              >How the groups are made ↗</a
+            >
+          </p>
+        </details>
       </article>
       <div class="grid">
         {
@@ -322,4 +342,14 @@ const bySubject = subjectTotals().map(t => ({
       <p><a class="back" href="/about">▲ BACK TO ABOUT</a></p>
     </footer>
   </main>
+  <script>
+    document.querySelectorAll<HTMLDetailsElement>('details.galaxy').forEach(d => {
+      const v = d.querySelector('video')
+      d.addEventListener('toggle', () => {
+        if (!v) return
+        if (d.open) void v.play().catch(() => {})
+        else v.pause()
+      })
+    })
+  </script>
 </BaseLayout>
