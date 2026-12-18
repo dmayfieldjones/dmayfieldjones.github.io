@@ -185,11 +185,19 @@ const bySubject = subjectTotals().map(t => ({
           ></video>
           <p class="muted">
             Every dot is a Great Dane, placed by how closely related it is to the others and lit in the
-            year it was born.{' '}
-            <a href="https://7sistersgreatdanes.com/GreatDaneGalaxy" target="_blank" rel="noopener noreferrer"
-              >How the groups are made ↗</a
-            >
+            year it was born.
           </p>
+          <details class="method">
+            <summary>How the groups are made</summary>
+            <p>
+              The groups come from the Leiden method for network clustering, which cuts the network where
+              parent links are sparse between groups. They ran it at eight resolution settings, each with
+              several random seeds, and kept the partition with the highest modularity. Modularity is
+              nearly flat across neighboring settings, so the exact number of groups is not sharply
+              determined. Each group is named for the kennel whose dogs fill the most of it while sitting
+              mostly inside it.
+            </p>
+          </details>
         </details>
       </article>
       <div class="grid">

@@ -250,3 +250,6 @@ body.bare {
 .bg .galaxy[open] > summary { margin-bottom: 0.75rem; }
 .bg .galaxy video { display: block; width: 100%; height: auto; aspect-ratio: 800 / 440; background: #05060a; border-radius: 10px; }
 .bg .galaxy p.muted { margin-top: 0.5rem; }
+.bg .galaxy .method { margin-top: 0.5rem; font-size: 0.9rem; }
+.bg .galaxy .method > summary { cursor: pointer; opacity: 0.85; }
+.bg .galaxy .method p { margin: 0.5rem 0 0; opacity: 0.85; max-width: 46rem; }
