@@ -37,7 +37,7 @@ const areas = [
   },
   {
     kicker: 'AUTOMATION & LABS',
-    text: 'At the Danforth Center he programmed liquid-handling robots and co-invented a scalable robot for controlled greenhouse watering experiments. He has since run labs for startups, and today he manages the shared Makerspace and Biotech Lab for more than 60 deep-tech companies at the University of Illinois Research Park.',
+    text: 'At the Danforth Center he programmed liquid-handling robots and co-invented a scalable robot for controlled greenhouse watering experiments. He has since run labs for startups, and today he manages a shared makerspace and biotech lab for a university startup incubator with more than 60 deep-tech companies.',
   },
 ]
 
@@ -89,6 +89,40 @@ const schools = [
   },
 ]
 
+const training = [
+  { name: 'Field-Based High-Throughput Phenotyping Workshop', detail: 'Maricopa, AZ, 2017' },
+  { name: 'Workshop on Molecular Evolution', detail: 'Marine Biological Laboratory, Woods Hole, MA, 2012' },
+  { name: 'Professional Skills for Careers in Biosciences Certificate', detail: 'Carl R. Woese Institute for Genomic Biology' },
+  { name: 'Entering Mentoring Certificate', detail: 'University of Missouri, 2011' },
+  { name: 'FAA commercial drone pilot (2017) and private pilot (2020) certificates', detail: 'Federal Aviation Administration' },
+]
+
+// Dustin's favorite courses, newest school first; titles must match the coursework data
+const favoriteTitles: [string, string][] = [
+  ['Image & Video Processing', 'Image & Video Processing'],
+  ['Statistical Learning', 'Statistical Learning'],
+  ['Photosynthesis', 'Photosynthesis'],
+  ['Theoretical Biology + Models', 'Theoretical Biology & Models'],
+  ['Advanced Plant Genetics', 'Advanced Plant Genetics'],
+  ['Advanced Topics: Bioinformatics', 'Bioinformatics'],
+]
+const humanitiesTitles: [string, string][] = [
+  ['Psychology and Religion', 'Psychology and Religion'],
+  ['Methods & Theory in Religious Studies', 'Methods & Theory in Religious Studies'],
+  ['Ethics and Emotions', 'Ethics and Emotions'],
+  ['Mexican History', 'Mexican History'],
+]
+const pick = (list: [string, string][]) =>
+  list.map(([title, label]) => {
+    const c = courses.find(c => c.title === title)
+    if (!c) throw new Error(`Favorite course not in coursework data: ${title}`)
+    return { label, school: schoolShort[c.school] }
+  })
+const favoriteGroups = [
+  { name: 'Science', items: pick(favoriteTitles) },
+  { name: 'Humanities', items: pick(humanitiesTitles) },
+]
+
 // The plain list below the explorer: every course, grouped by subject, readable without JavaScript
 const bySubject = subjectTotals().map(t => ({
   ...t,
@@ -111,7 +145,10 @@ const bySubject = subjectTotals().map(t => ({
       <p class="lede">
         <strong>Scientist and lab manager.</strong> Dustin spent about 15 years in science, most of it in plant
         research, from sequencing genomes to building machine-learning tools that measure leaves, and now runs
-        labs and shared facilities for startups at the University of Illinois Research Park.
+        labs and shared facilities for a university startup incubator.
+      </p>
+      <p class="motto">
+        <q>The trait must be both measurable and heritable.</q>
       </p>
       <ul class="stats">
         <li><strong>14</strong> peer-reviewed papers</li>
@@ -184,8 +221,8 @@ const bySubject = subjectTotals().map(t => ({
         <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID ↗</a>
       </p>
       <p class="muted">
-        Active peer reviewer for <i>Plant Physiology</i> and <i>The Plant Cell</i>, with reviews listed on
-        <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID</a>, and has also reviewed for
+        Active peer reviewer for <i>Plant Physiology</i> and <i>The Plant Cell</i>, with reviews listed on{' '}
+        <a href={orcid} target="_blank" rel="noopener noreferrer">ORCID</a>, and has also reviewed for{' '}
         <i>Plant, Cell &amp; Environment</i> and <i>Advances in Agriculture</i>.
       </p>
     </section>
@@ -210,10 +247,39 @@ const bySubject = subjectTotals().map(t => ({
           ))
         }
       </div>
+      <h3 class="kicker training-head">WORKSHOPS &amp; TRAINING</h3>
+      <ul class="card plain training">
+        {
+          training.map(t => (
+            <li>
+              {t.name} <span class="muted">· {t.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <section class="inner" aria-labelledby="coursework">
       <h2 id="coursework" class="kicker">COURSEWORK</h2>
+      <p class="fav-head">Favorite courses</p>
+      {
+        favoriteGroups.map(g => (
+          <div class="fav-group">
+            <span class="fav-label">{g.name}</span>
+            <ul class="tags favorites">
+              {g.items.map(f => (
+                <li>
+                  {f.label} <span class="muted">· {f.school}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+      <p class="started">
+        Where it started: AP Calculus at Jackson Senior High and Basic Statistics at Truman State, both
+        with great teachers.
+      </p>
       <details class="card more">
         <summary>Browse coursework <span class="muted">· college and graduate courses by subject and school</span></summary>
         <p class="sub">

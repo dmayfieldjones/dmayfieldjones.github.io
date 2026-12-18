@@ -226,3 +226,16 @@ body.bare {
 .bg .more > summary .muted { font-weight: normal; }
 .bg .current { margin-bottom: 1.25rem; border-color: rgba(255, 211, 77, 0.45); }
 .bg .current .kicker { color: #ffd34d; opacity: 1; }
+.bg .training-head { margin-top: 1.5rem; }
+.bg .training { padding-left: 2.6rem; }
+.bg .motto { max-width: 42rem; margin: 0 0 1.25rem; padding-left: 1rem; border-left: 3px solid #ffd34d; opacity: 0.9; }
+.bg .motto q { font-style: italic; color: #fff; }
+.bg .fav-head { font-size: 0.9rem; opacity: 0.8; margin: 0 0 0.5rem; }
+.bg .favorites { margin: 0 0 1rem; }
+.bg .favorites li { font-size: 0.85rem; padding: 0.2rem 0.7rem; }
+.bg .started { font-size: 0.9rem; opacity: 0.8; margin: -0.25rem 0 1rem; max-width: 42rem; }
+.bg .fav-group { display: grid; grid-template-columns: 6.5rem 1fr; gap: 0.5rem; align-items: start; margin-bottom: 0.6rem; }
+.bg .fav-group .favorites { margin: 0; }
+.bg .fav-label { font-size: 0.8rem; opacity: 0.7; padding-top: 0.25rem; }
+.bg .started { margin-top: 0.6rem; }
+@media (max-width: 520px) { .bg .fav-group { grid-template-columns: 1fr; gap: 0.3rem; } }
