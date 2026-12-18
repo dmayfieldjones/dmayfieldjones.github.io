@@ -261,25 +261,27 @@ const bySubject = subjectTotals().map(t => ({
 
     <section class="inner" aria-labelledby="coursework">
       <h2 id="coursework" class="kicker">COURSEWORK</h2>
-      <p class="fav-head">Favorite courses</p>
-      {
-        favoriteGroups.map(g => (
-          <div class="fav-group">
-            <span class="fav-label">{g.name}</span>
-            <ul class="tags favorites">
-              {g.items.map(f => (
-                <li>
-                  {f.label} <span class="muted">· {f.school}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))
-      }
-      <p class="started">
-        Where it started: AP Calculus at Jackson Senior High and Basic Statistics at Truman State, both
-        with great teachers.
-      </p>
+      <details class="card more favs">
+        <summary>Favorite courses <span class="muted">· a few that stuck with him</span></summary>
+        {
+          favoriteGroups.map(g => (
+            <div class="fav-group">
+              <span class="fav-label">{g.name}</span>
+              <ul class="tags favorites">
+                {g.items.map(f => (
+                  <li>
+                    {f.label} <span class="muted">· {f.school}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+        <p class="started">
+          Where it started: AP Calculus at Jackson Senior High and Basic Statistics at Truman State,
+          both with great teachers.
+        </p>
+      </details>
       <details class="card more">
         <summary>Browse coursework <span class="muted">· college and graduate courses by subject and school</span></summary>
         <p class="sub">

@@ -230,7 +230,8 @@ body.bare {
 .bg .training { padding-left: 2.6rem; }
 .bg .motto { max-width: 42rem; margin: 0 0 1.25rem; padding-left: 1rem; border-left: 3px solid #ffd34d; opacity: 0.9; }
 .bg .motto q { font-style: italic; color: #fff; }
-.bg .fav-head { font-size: 0.9rem; opacity: 0.8; margin: 0 0 0.5rem; }
+.bg .favs { margin-bottom: 1rem; }
+.bg .favs .started { margin-bottom: 0; }
 .bg .favorites { margin: 0 0 1rem; }
 .bg .favorites li { font-size: 0.85rem; padding: 0.2rem 0.7rem; }
 .bg .started { font-size: 0.9rem; opacity: 0.8; margin: -0.25rem 0 1rem; max-width: 42rem; }
